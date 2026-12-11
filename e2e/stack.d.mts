@@ -1,0 +1,11 @@
+export declare const IDP_PORT: number;
+export declare const API_PORT: number;
+export declare const SPA_PORT: number;
+export declare const IDP_URL: string;
+export declare const API_URL: string;
+export declare const SPA_ORIGIN: string;
+export declare const SPA_URL: string;
+export declare const CLIENT_ID: string;
+export declare const PERSIST_DIR: string;
+export declare const API_VARS: Record<string, string>;
+export declare const SPA_BUILD_ENV: Record<string, string>;
