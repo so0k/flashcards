@@ -198,7 +198,7 @@
   steps:
     - Open the AWS Ops Agent console and your Agent Space
     - Go to the Capabilities tab
-    - Under Specialists, choose Add specialist
+    - In the Specialists section, choose Add specialist
     - Pick the Networking specialist in the dialog
     - Select the Regions you want analyzed
     - Confirm with Add specialist

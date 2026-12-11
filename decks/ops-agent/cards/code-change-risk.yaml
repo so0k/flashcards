@@ -27,7 +27,7 @@
       why: "Access controls are evaluated inside every analysis and show up as access-control findings; they are not a fourth (or fifth) switchable check."
     - text: "Load testing against live production traffic"
       correct: false
-      why: "Nothing touches live traffic. The fourth check is automatic verification testing, which builds and tests the change in an AWS-managed environment."
+      why: "Nothing touches live traffic. The fourth check is automatic verification testing, which builds the change and runs its tests in an environment AWS manages."
   explain: "Every analysis weighs your standards, consumers in other repositories and the production environment, plus automatic verification testing when the depth includes it. Access controls are assessed as part of the whole analysis."
   learnMore:
     - { title: "Code change risk analysis (user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-code-change-risk-analysis-index.html" }

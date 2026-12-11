@@ -199,7 +199,7 @@
   concept: constellations
   type: single
   difficulty: 2
-  prompt: "Agent Space A leads B, and B leads C. A's investigation points at resources owned by C. What does the course say about this setup?"
+  prompt: "Agent Space A leads B, which in turn leads C. A's investigation points at resources owned by C. What does the course say about this setup?"
   choices:
     - text: "A has no access to C, because connections do not pass through B"
       correct: true
