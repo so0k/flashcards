@@ -6,8 +6,14 @@ Study cloud courses with flashcards and short quizzes on your phone. The first d
 Live site: https://so0k.github.io/flashcards/
 
 - Works without an account: progress is stored in your browser.
-- Optional "Sign in with Google" syncs progress between devices. The API stores only an opaque
-  Google account id (`sub`) and your review history; no email address or name.
+- Optional "Sign in with Google" syncs progress between devices.
+
+## Privacy
+
+Without an account nothing leaves your browser. When you sign in, the sync API stores only your
+opaque Google account id (`sub`) and your review events (card id, rating, the choice you picked,
+time); no email address or name, no analytics. "Delete synced data" in the account panel on the home
+page erases everything the server holds for you, and "Sign out everywhere" ends all sessions.
 
 ## About the content
 

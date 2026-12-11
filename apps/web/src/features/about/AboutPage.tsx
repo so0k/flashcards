@@ -70,7 +70,7 @@ export function AboutPage() {
         </li>
         <li>
           Signing out keeps your progress on this device. “Sign out everywhere” ends the sessions on
-          all your devices, and “Delete my synced data” erases the server copy.
+          all your devices, and “Delete synced data” erases the server copy.
         </li>
         <li>No ads, no analytics, no tracking cookies.</li>
       </ul>
