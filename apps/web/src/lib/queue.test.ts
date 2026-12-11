@@ -83,9 +83,30 @@ describe("concepts and brush up", () => {
     expect(weakestConcepts(scores, 10)).toEqual(["alpha", "gamma", "beta"]);
     expect(weakestConcepts(scores, 1)).toEqual(["alpha"]);
     expect(brushUpQueue(deck, ["alpha"])).toEqual(["a-1", "a-2"]);
-    const m = mastery(s, deck, progress, now);
-    expect(m).toBeGreaterThan(0);
-    expect(m).toBeLessThan(1);
+    expect(scores.find((c) => c.concept === "alpha")?.level, "Again needs a brush up").toBe(
+      "brush-up",
+    );
+    expect(scores.find((c) => c.concept === "gamma")?.level, "one Easy: stability >= 7 d").toBe(
+      "know-well",
+    );
+    expect(mastery(s, deck, progress, now), "1 of 5 cards known well").toBeCloseTo(0.2);
+  });
+
+  it("scores a concept as the share of its cards known well", async () => {
+    const s = await getScheduler();
+    const first = replay(s, [
+      ev({ cardId: "a-1", answeredAt: at("2026-01-01T09:00:00").toISOString(), rating: 3 }),
+    ]);
+    const due = first.get("t/a-1")!.card.dueAt;
+    const progress = replay(s, [
+      ev({ cardId: "a-1", answeredAt: at("2026-01-01T09:00:00").toISOString(), rating: 3 }),
+      ev({ cardId: "a-1", answeredAt: due.toISOString(), rating: 3 }),
+    ]);
+    const now = new Date(due.getTime() + 3600e3);
+    const alpha = conceptScores(s, deck, progress, now).find((c) => c.concept === "alpha")!;
+    expect(alpha.score, "1 of 2 alpha cards known well").toBe(0.5);
+    expect(alpha.level, "half known well lists it as known").toBe("know-well");
+    expect(mastery(s, deck, progress, now), "1 of 5 deck cards").toBeCloseTo(0.2);
   });
 });
 

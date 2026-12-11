@@ -1,6 +1,6 @@
 // FSRS card state is never stored: it is derived by replaying the append-only ReviewEvent log.
 import type { ReviewEvent } from "@flashcards/schema";
-import { DefaultScheduler } from "ts-fsrs";
+import { DefaultScheduler, State } from "ts-fsrs";
 
 const create = () => DefaultScheduler({ version: "FSRS-7", enableFuzz: false });
 export type Scheduler = Awaited<ReturnType<typeof create>>;
@@ -15,6 +15,8 @@ export interface CardProgress {
   reviews: number;
   correct: number;
   lastRating: ReviewEvent["rating"];
+  /** The ratings of the last two reviews, oldest first. */
+  recent: ReadonlyArray<ReviewEvent["rating"]>;
   lastCorrect: boolean;
   firstAt: Date;
   lastAt: Date;
@@ -56,6 +58,7 @@ export function replay(s: Scheduler, events: Iterable<ReviewEvent>): Map<string,
       reviews: (prev?.reviews ?? 0) + 1,
       correct: (prev?.correct ?? 0) + (e.correct ? 1 : 0),
       lastRating: e.rating,
+      recent: [...(prev?.recent ?? []), e.rating].slice(-2),
       lastCorrect: e.correct,
       firstAt: prev?.firstAt ?? now,
       lastAt: now,
@@ -64,17 +67,56 @@ export function replay(s: Scheduler, events: Iterable<ReviewEvent>): Map<string,
   return out;
 }
 
-/** 0..1: recall probability now, weighted by how settled the memory is; a lapse halves it. */
-export function cardScore(s: Scheduler, p: CardProgress | undefined, now: Date): number {
+/** FSRS recall probability now (0..1); 0 for unseen cards. */
+export function retrievability(s: Scheduler, p: CardProgress | undefined, now: Date): number {
   if (!p || !p.card.lastReviewAt) {
     return 0;
   }
   const elapsed = Math.max(0, s.chrono.difference(p.card.lastReviewAt, now));
-  const recall = s.model.forgettingCurve(p.card, elapsed);
-  const settled = Math.min(1, p.card.stability / 21);
-  const score = recall * (0.4 + 0.6 * settled) * (p.lastRating === 1 ? 0.5 : 1);
-  return Math.max(0, Math.min(1, score));
+  return Math.max(0, Math.min(1, s.model.forgettingCurve(p.card, elapsed)));
 }
 
-/** A concept counts as known well at or above this mean card score. */
+export type Mastery = "learning" | "brush-up" | "know-well";
+export const KNOW_WELL_STABILITY_DAYS = 7;
+export const BRUSH_UP_RETRIEVABILITY = 0.7;
+
+export interface MasteryInput {
+  state: State;
+  stability: number;
+  lastRating: ReviewEvent["rating"];
+  /** An Again rating in the last two reviews. */
+  recentLapse: boolean;
+  retrievability: number;
+}
+
+/** Brush up wins over know well: a recent lapse or a fading memory needs a review first. */
+export function classifyMastery(m: MasteryInput): Mastery {
+  if (m.recentLapse || m.retrievability < BRUSH_UP_RETRIEVABILITY) {
+    return "brush-up";
+  }
+  if (m.state === State.Review && m.stability >= KNOW_WELL_STABILITY_DAYS && m.lastRating >= 3) {
+    return "know-well";
+  }
+  return "learning";
+}
+
+/** A seen card's mastery now; undefined for unseen cards. */
+export function cardMastery(
+  s: Scheduler,
+  p: CardProgress | undefined,
+  now: Date,
+): Mastery | undefined {
+  if (!p) {
+    return undefined;
+  }
+  return classifyMastery({
+    state: p.card.state,
+    stability: p.card.stability,
+    lastRating: p.lastRating,
+    recentLapse: p.recent.includes(1),
+    retrievability: retrievability(s, p, now),
+  });
+}
+
+/** A concept is listed as known well when this share of its cards is (and none needs brushing up). */
 export const KNOW_WELL = 0.5;

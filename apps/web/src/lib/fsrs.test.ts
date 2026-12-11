@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
-import { cardKey, cardScore, getScheduler, mergeEvents, replay } from "./fsrs.ts";
+import { State } from "ts-fsrs";
+import {
+  BRUSH_UP_RETRIEVABILITY,
+  cardKey,
+  cardMastery,
+  classifyMastery,
+  getScheduler,
+  KNOW_WELL_STABILITY_DAYS,
+  mergeEvents,
+  replay,
+  retrievability,
+} from "./fsrs.ts";
+import type { MasteryInput } from "./fsrs.ts";
 import { ev } from "./testing.ts";
 
 describe("replay", () => {
@@ -63,18 +75,85 @@ describe("mergeEvents", () => {
   });
 });
 
-describe("cardScore", () => {
-  it("is 0 for unseen cards, higher after Good than after Again", async () => {
+describe("classifyMastery", () => {
+  const settled: MasteryInput = {
+    state: State.Review,
+    stability: KNOW_WELL_STABILITY_DAYS,
+    lastRating: 3,
+    recentLapse: false,
+    retrievability: 0.9,
+  };
+
+  it("knows a card well in Review with stability >= 7 days and a last rating >= Good", () => {
+    expect(classifyMastery(settled), "at the thresholds").toBe("know-well");
+    expect(classifyMastery({ ...settled, lastRating: 4 }), "Easy counts").toBe("know-well");
+    expect(classifyMastery({ ...settled, stability: 6.99 }), "stability below 7 d").toBe(
+      "learning",
+    );
+    expect(classifyMastery({ ...settled, lastRating: 2 }), "last rating Hard").toBe("learning");
+    expect(classifyMastery({ ...settled, state: State.Learning }), "Learning state").toBe(
+      "learning",
+    );
+    expect(classifyMastery({ ...settled, state: State.Relearning }), "Relearning state").toBe(
+      "learning",
+    );
+  });
+
+  it("needs a brush up after a recent lapse or when retrievability drops below 0.7", () => {
+    expect(classifyMastery({ ...settled, recentLapse: true }), "lapse").toBe("brush-up");
+    expect(
+      classifyMastery({ ...settled, retrievability: BRUSH_UP_RETRIEVABILITY - 0.001 }),
+      "R just below 0.7",
+    ).toBe("brush-up");
+    expect(
+      classifyMastery({ ...settled, retrievability: BRUSH_UP_RETRIEVABILITY }),
+      "R at 0.7",
+    ).toBe("know-well");
+  });
+});
+
+const at = (ms: number) => new Date(ms).toISOString();
+
+describe("cardMastery", () => {
+  const day = 864e5;
+  const t0 = Date.parse("2026-01-01T00:00:00Z");
+
+  it("does not call one Good answer known well", async () => {
     const s = await getScheduler();
-    const now = new Date("2026-01-01T01:00:00Z");
-    const m = replay(s, [
-      ev({ cardId: "g", answeredAt: "2026-01-01T00:00:00Z", rating: 3 }),
-      ev({ cardId: "a", answeredAt: "2026-01-01T00:00:00Z", rating: 1, correct: false }),
-    ]);
-    expect(cardScore(s, undefined, now)).toBe(0);
-    const g = cardScore(s, m.get(cardKey("t", "g")), now);
-    const a = cardScore(s, m.get(cardKey("t", "a")), now);
-    expect(g).toBeGreaterThan(a);
-    expect(g).toBeLessThanOrEqual(1);
+    const m = replay(s, [ev({ cardId: "g", answeredAt: at(t0), rating: 3 })]);
+    const p = m.get(cardKey("t", "g"));
+    expect(cardMastery(s, undefined, new Date(t0)), "unseen").toBeUndefined();
+    expect(p!.card.stability, "one Good stays under 7 days").toBeLessThan(7);
+    expect(cardMastery(s, p, new Date(t0 + 3600e3)), "one Good").toBe("learning");
+  });
+
+  it("knows a card well after Good reviews on schedule, and asks for a brush up once it fades", async () => {
+    const s = await getScheduler();
+    let events = [ev({ cardId: "g", answeredAt: at(t0), rating: 3 })];
+    let p = replay(s, events).get(cardKey("t", "g"))!;
+    events = [...events, ev({ cardId: "g", answeredAt: at(p.card.dueAt.getTime()), rating: 3 })];
+    p = replay(s, events).get(cardKey("t", "g"))!;
+    const after = new Date(p.lastAt.getTime() + 3600e3);
+    expect(p.card.stability, "two Goods on schedule pass 7 days").toBeGreaterThanOrEqual(7);
+    expect(cardMastery(s, p, after), "settled").toBe("know-well");
+    const later = new Date(p.lastAt.getTime() + 1000 * day);
+    expect(retrievability(s, p, later), "1000 days later").toBeLessThan(BRUSH_UP_RETRIEVABILITY);
+    expect(cardMastery(s, p, later), "faded").toBe("brush-up");
+  });
+
+  it("asks for a brush up while an Again is among the last two reviews", async () => {
+    const s = await getScheduler();
+    const events = [
+      ev({ cardId: "x", answeredAt: at(t0), rating: 1, correct: false }),
+      ev({ cardId: "x", answeredAt: at(t0 + 600e3), rating: 3 }),
+    ];
+    const p = replay(s, events).get(cardKey("t", "x"))!;
+    expect(p.recent, "last two ratings").toEqual([1, 3]);
+    expect(cardMastery(s, p, new Date(t0 + 700e3)), "Again then Good").toBe("brush-up");
+    const p3 = replay(s, [...events, ev({ cardId: "x", answeredAt: at(t0 + 800e3), rating: 3 })]);
+    expect(
+      cardMastery(s, p3.get(cardKey("t", "x")), new Date(t0 + 900e3)),
+      "lapse out of the window",
+    ).toBe("learning");
   });
 });

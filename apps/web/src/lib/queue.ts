@@ -1,7 +1,7 @@
 // Session queue builders. Pure: deck + derived progress + clock in, card ids out.
 import type { BundledDeck, Card, Course } from "@flashcards/schema";
-import { cardKey, cardScore } from "./fsrs.ts";
-import type { CardProgress, Scheduler } from "./fsrs.ts";
+import { cardKey, cardMastery, KNOW_WELL } from "./fsrs.ts";
+import type { CardProgress, Mastery, Scheduler } from "./fsrs.ts";
 import { shuffle } from "./grading.ts";
 
 export type Progress = ReadonlyMap<string, CardProgress>;
@@ -68,12 +68,16 @@ export interface ConceptScore {
   concept: string;
   course: string;
   section: string;
+  /** Share of the concept's cards that are known well (0..1). */
   score: number;
   seen: number;
   total: number;
+  brushUp: number;
+  /** brush-up if any card needs it, know-well at KNOW_WELL or more, else learning. */
+  level: Mastery;
 }
 
-/** Mean card score per concept (unseen cards count as 0), in lesson order of first appearance. */
+/** Per concept: share of cards known well (unseen cards count), in lesson order of first appearance. */
 export function conceptScores(
   s: Scheduler,
   deck: BundledDeck,
@@ -81,13 +85,14 @@ export function conceptScores(
   now: Date,
   cards: ReadonlyArray<Card> = deck.cards,
 ): Array<ConceptScore> {
-  const byConcept = new Map<string, ConceptScore & { sum: number }>();
+  const byConcept = new Map<string, ConceptScore & { well: number }>();
   const inScope = new Set(cards.map((c) => c.id));
   for (const card of lessonOrder(deck)) {
     if (!inScope.has(card.id)) {
       continue;
     }
     const p = progress.get(cardKey(deck.id, card.id));
+    const m = cardMastery(s, p, now);
     const entry = byConcept.get(card.concept) ?? {
       concept: card.concept,
       course: card.course,
@@ -95,17 +100,25 @@ export function conceptScores(
       score: 0,
       seen: 0,
       total: 0,
-      sum: 0,
+      brushUp: 0,
+      level: "learning",
+      well: 0,
     };
     entry.total += 1;
     entry.seen += p ? 1 : 0;
-    entry.sum += cardScore(s, p, now);
+    entry.well += m === "know-well" ? 1 : 0;
+    entry.brushUp += m === "brush-up" ? 1 : 0;
     byConcept.set(card.concept, entry);
   }
-  return [...byConcept.values()].map(({ sum, ...c }) => ({ ...c, score: sum / c.total }));
+  return [...byConcept.values()].map(({ well, ...c }) => {
+    const score = well / c.total;
+    const level: Mastery =
+      c.brushUp > 0 ? "brush-up" : score >= KNOW_WELL ? "know-well" : "learning";
+    return { ...c, score, level };
+  });
 }
 
-/** Mean card score over the cards (0..1). */
+/** Share of the cards that are known well (0..1). */
 export function mastery(
   s: Scheduler,
   deck: BundledDeck,
@@ -116,19 +129,20 @@ export function mastery(
   if (cards.length === 0) {
     return 0;
   }
-  const sum = cards.reduce(
-    (acc, c) => acc + cardScore(s, progress.get(cardKey(deck.id, c.id)), now),
-    0,
-  );
-  return sum / cards.length;
+  const well = cards.filter(
+    (c) => cardMastery(s, progress.get(cardKey(deck.id, c.id)), now) === "know-well",
+  ).length;
+  return well / cards.length;
 }
 
-/** The weakest concepts: seen ones by ascending score, then unseen ones in lesson order. */
+/** The weakest concepts: seen ones (most cards to brush up, then lowest score), then unseen ones. */
 export function weakestConcepts(
   scores: ReadonlyArray<ConceptScore>,
   n = BRUSH_UP_CONCEPTS,
 ): Array<string> {
-  const seen = scores.filter((c) => c.seen > 0).sort((a, b) => a.score - b.score);
+  const seen = scores
+    .filter((c) => c.seen > 0)
+    .sort((a, b) => b.brushUp - a.brushUp || a.score - b.score);
   const unseen = scores.filter((c) => c.seen === 0);
   return [...seen, ...unseen].slice(0, n).map((c) => c.concept);
 }

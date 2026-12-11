@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import { MasteryBar } from "../../components/MasteryBar.tsx";
 import { useProgress } from "../../lib/app.ts";
 import { decks, findDeck } from "../../lib/decks.ts";
-import { KNOW_WELL } from "../../lib/fsrs.ts";
 import { useNow } from "../../lib/hooks.ts";
 import { conceptScores, findCourse, findSection, humanize } from "../../lib/queue.ts";
+import type { ConceptScore } from "../../lib/queue.ts";
 import { rehearsals } from "../../lib/rehearsals.ts";
 import type { Rehearsal } from "../../lib/rehearsals.ts";
 
@@ -71,8 +71,10 @@ export function ProgressPage() {
       )}
       {decks.map((deck) => {
         const scores = conceptScores(s, deck, snap.progress, now).filter((c) => c.seen > 0);
-        const well = scores.filter((c) => c.score >= KNOW_WELL).sort((a, b) => b.score - a.score);
-        const weak = scores.filter((c) => c.score < KNOW_WELL).sort((a, b) => a.score - b.score);
+        const at = (level: ConceptScore["level"]) => scores.filter((c) => c.level === level);
+        const weak = at("brush-up").sort((a, b) => b.brushUp - a.brushUp || a.score - b.score);
+        const learning = at("learning").sort((a, b) => b.score - a.score);
+        const well = at("know-well").sort((a, b) => b.score - a.score);
         return (
           <section key={deck.id} className="mt-6" aria-label={deck.title}>
             <h2 className="text-lg font-semibold">
@@ -83,7 +85,7 @@ export function ProgressPage() {
             {scores.length === 0 ? (
               <p className="text-sm text-slate-600 dark:text-slate-400">Not started yet.</p>
             ) : (
-              <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div className="mt-2 grid gap-4 sm:grid-cols-3">
                 <div data-testid={`progress-brush-up-${deck.id}`}>
                   <h3 className="font-medium">Brush up ({weak.length})</h3>
                   <ul className="mt-1 space-y-2">
@@ -108,6 +110,17 @@ export function ProgressPage() {
                         </li>
                       );
                     })}
+                  </ul>
+                </div>
+                <div data-testid={`progress-learning-${deck.id}`}>
+                  <h3 className="font-medium">Learning ({learning.length})</h3>
+                  <ul className="mt-1 space-y-2">
+                    {learning.map((c) => (
+                      <li key={c.concept}>
+                        <span className="text-sm">{humanize(c.concept)}</span>
+                        <MasteryBar value={c.score} label={`${humanize(c.concept)} mastery`} />
+                      </li>
+                    ))}
                   </ul>
                 </div>
                 <div data-testid={`progress-know-well-${deck.id}`}>
