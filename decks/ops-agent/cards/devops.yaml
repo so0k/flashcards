@@ -1,0 +1,449 @@
+# Cards for "Getting Started with AWS Ops Agent for DevOps" (course id: devops)
+- id: devops-former-name
+  course: devops
+  section: course-introduction
+  concept: devops-service-identity
+  type: flip
+  difficulty: 1
+  prompt: "AWS Ops Agent arrived at re:Invent 2026 under a new name. What was it called before, and do existing users have to migrate their setup?"
+  answer: "It was AWS DevOps Agent. No migration: existing Agent Spaces, integrations and settings carry over, and the API, CLI, IAM actions and managed policy names keep their old names."
+  explain: "The rename widened the scope (code changes, cost, architecture) without breaking existing setups. That is why the docs and APIs still say devopsagent."
+  learnMore:
+    - { title: "AWS Ops Agent: The Next Evolution of AWS DevOps Agent (AWS Cloud Operations Blog)", url: "https://aws.amazon.com/blogs/mt/aws-ops-agent-evolution-of-aws-devops-agent/" }
+    - { title: "AWS Ops Agent user guide: What's new", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/whats-new.html" }
+
+- id: devops-code-risk-beyond-lint
+  course: devops
+  section: overview
+  concept: code-change-risk-analysis
+  type: single
+  difficulty: 3
+  prompt: "A pull request tightens an IAM policy and renames a metric. Linting and unit tests pass. What could Ops Agent's code change risk analysis still flag?"
+  choices:
+    - text: "That the policy in production would block the service from working, or that an existing alarm would lose its metric"
+      correct: true
+    - text: "Nothing new: it repeats the syntax and style checks a linter already ran, just faster"
+      correct: false
+      why: "The review is explicitly not a linter. It reasons about production impact using the topology and dependencies it has learned."
+    - text: "It deploys the change to production, watches the alarms, and rolls back if they fire"
+      correct: false
+      why: "Ops Agent does not deploy your code. Its optional verification testing builds and runs the change in an AWS-managed environment, not in your production."
+    - text: "It only reviews after merge, by matching the deployment against later incidents"
+      correct: false
+      why: "Matching deployments to incidents is part of incident investigation. Code change risk analysis runs before the change is deployed."
+  explain: "The review uses what the agent knows about the live environment: IAM and resource policies, observability alarms, data flows and cross-repository dependencies. So it can catch breakage that the code alone does not reveal."
+  learnMore:
+    - { title: "Reviewing code changes (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/code-change-risk-analysis-reviewing-code-changes.html" }
+
+- id: devops-code-risk-verdicts
+  course: devops
+  section: overview
+  concept: code-change-risk-analysis
+  type: flip
+  difficulty: 1
+  prompt: "Every code change risk review ends with one of three verdicts. Name them."
+  answer: "BLOCK, Deploy with Caution, or Standard Deployment. Each verdict comes with specific findings and suggested fixes."
+  explain: "The three-level verdict gives the developer a clear go, careful-go or stop before the change reaches production."
+  learnMore:
+    - { title: "Reviewing code changes (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/code-change-risk-analysis-reviewing-code-changes.html" }
+
+- id: devops-challenge-knowledge-silos
+  course: devops
+  section: overview
+  concept: operational-challenges
+  type: single
+  difficulty: 2
+  prompt: "New on-call engineers struggle because the real know-how sits with two senior people. Which operational challenge is this, and how does Ops Agent help?"
+  choices:
+    - text: "Knowledge silos: it captures runbooks, architecture docs and incident history and applies them the same way every time"
+      correct: true
+    - text: "Alert fatigue: it suppresses most alerts so newcomers see fewer pages"
+      correct: false
+      why: "Alert fatigue is about many alerts that are only symptoms. Ops Agent helps by finding the underlying cause, not by silencing alerts, and that does not spread tribal knowledge."
+    - text: "Recurring incidents: it analyses incident patterns and recommends preventive fixes"
+      correct: false
+      why: "That addresses issues that keep coming back because fixes treat symptoms. The scenario is about know-how that only a few people hold."
+    - text: "Scattered observability data: it pulls logs, metrics and traces into one investigation view"
+      correct: false
+      why: "That tackles telemetry spread across tools. Here the gap is organizational context, not data location."
+  explain: "Tribal knowledge makes on-call hard for newer team members. Feeding runbooks, architecture and history into the Agent Space lets every investigation use that context, whoever is on call."
+
+- id: devops-specialists-in-preview
+  course: devops
+  section: overview
+  concept: specialist-capabilities
+  type: flip
+  difficulty: 1
+  prompt: "Ops Agent offers four specialist capabilities. Which two were still in preview when the course was written?"
+  answer: "Networking and FinOps. AI workload operations and AWS Well-Architected optimization are the other two."
+  explain: "Specialists bring domain depth into your existing Agent Space, with no extra product to set up. Networking and FinOps are both marked as preview."
+  learnMore:
+    - { title: "Specialists (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-specialists-index.html" }
+    - { title: "AWS Ops Agent for networking, now in preview (What's New)", url: "https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-aws-ops-agent-for-networking-preview/" }
+
+- id: devops-investigation-steps-order
+  course: devops
+  section: how-it-works
+  concept: investigation-workflow
+  type: order
+  difficulty: 2
+  prompt: "Put the six steps of an Ops Agent incident investigation in order."
+  steps:
+    - "Receive an alarm or anomaly"
+    - "Form hypotheses"
+    - "Conduct a deep investigation"
+    - "Identify the root cause"
+    - "Engage related Agent Spaces if the incident crosses teams"
+    - "Generate a summary"
+  explain: "The agent runs the same sequence each time: from signal to theories, evidence, cause, optional cross-team escalation, and finally a summary. Because the sequence is fixed, investigations are consistent and easy to review."
+
+- id: devops-mitigation-stage-phases
+  course: devops
+  section: how-it-works
+  concept: mitigation-plan
+  type: order
+  difficulty: 2
+  prompt: "Each stage of a mitigation plan has four phases. Order them."
+  steps:
+    - "Pre-validation (read-only: are resources in the expected state?)"
+    - "Apply (make the configuration or resource change)"
+    - "Verification (read-only: did the change have the intended effect?)"
+    - "Rollback (how to undo each change, or why it cannot be undone)"
+  explain: "The read-only checks before and after the change act as guard rails. The rollback phase documents how to undo each change. The agent guides you through it but does not roll back for you."
+  learnMore:
+    - { title: "Mitigation plans (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/production-operations-mitigation-plans-index.html" }
+
+- id: devops-directed-actions-off
+  course: devops
+  section: how-it-works
+  concept: mitigation-plan
+  type: single
+  difficulty: 3
+  prompt: "Directed actions are turned off for your Agent Space. You approve a mitigation stage whose apply step changes a Lambda function's configuration. What happens?"
+  choices:
+    - text: "The plan shows that step, and you make the change yourself"
+      correct: true
+    - text: "The agent makes the change anyway, because you approved the stage"
+      correct: false
+      why: "Approving a stage is necessary but not enough. The agent changes AWS resources only when directed actions are on for the Agent Space."
+    - text: "The agent skips the stage and moves on to the next one"
+      correct: false
+      why: "Stages run in order, and nothing is silently skipped. The step stays in the plan for a person to carry out."
+    - text: "The agent applies the change through a connected third-party integration instead"
+      correct: false
+      why: "The agent itself makes only changes to AWS resources. Any other kind of change is always left for you to make."
+  explain: "Two controls apply: the Agent Space setting decides whether the agent may make changes at all, and your approval of each stage decides when they happen. With the setting off, the plan becomes a checklist for you to work through."
+  learnMore:
+    - { title: "Safety and auditing for mitigation plans (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/mitigation-plans-safety-and-auditing-for-mitigation-plans.html" }
+
+- id: devops-agent-ready-spec
+  course: devops
+  section: how-it-works
+  concept: mitigation-plan
+  type: flip
+  difficulty: 2
+  prompt: "Some mitigation plans include an \"agent-ready spec\". What is it for?"
+  answer: "It holds structured instructions that a coding agent can follow to make the long-term, code-level fix after the immediate incident is handled."
+  explain: "The plan's stages handle the urgent mitigation. The spec carries the durable fix over into development, where a coding agent can pick it up."
+  learnMore:
+    - { title: "Mitigation plans (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/production-operations-mitigation-plans-index.html" }
+
+- id: devops-steering-with-context
+  course: devops
+  section: how-it-works
+  concept: steerable-investigations
+  type: multi
+  difficulty: 2
+  prompt: "An investigation is running. You know someone flipped a feature flag on the checkout service ten minutes before the alarm. Which actions are valid ways to steer the agent?"
+  choices:
+    - text: "Tell it in chat about the flag change as context it could not have known"
+      correct: true
+    - text: "Ask it to focus on the checkout service and the time window around the flag change"
+      correct: true
+    - text: "Ask it to explain the reasoning behind an observation you doubt"
+      correct: true
+    - text: "Cancel and start over, because a running investigation cannot take new input"
+      correct: false
+      why: "Investigations accept steering while they run. Restarting throws away the work already done."
+    - text: "Nothing: the agent sees everything, so human input only adds noise"
+      correct: false
+      why: "The agent can lack context such as recent changes or planned maintenance. Supplying it is exactly what steering is for."
+  explain: "Steering combines the agent's speed with what people know: point it at services, time ranges or data sources, add missing context, and question its conclusions."
+
+- id: devops-constellation-dependency
+  course: devops
+  section: components-and-architecture
+  concept: constellations
+  type: single
+  difficulty: 3
+  prompt: "The payments team's investigations often lead to a shared database owned by the platform team. Platform does not run payments' incidents. How should the two Agent Spaces be connected?"
+  choices:
+    - text: "Consumer and dependency, with payments as consumer and platform as dependency"
+      correct: true
+    - text: "Lead and member, with platform as lead"
+      correct: false
+      why: "A lead acts as incident commander for its members. Platform does not coordinate payments' incidents, so that relationship does not fit."
+    - text: "Merge both into a single Agent Space"
+      correct: false
+      why: "A constellation links Agent Spaces without merging them. Each keeps its own accounts, integrations, users and learned knowledge."
+    - text: "Replace both with one centralized Agent Space for a NOC"
+      correct: false
+      why: "The centralized model suits a dedicated central ops team. These teams want to keep their own spaces and only call on each other when needed."
+  explain: "Consumer and dependency fits a service that relies on another team's service. The consumer can bring the dependency into an investigation, but the dependency never escalates back or opens investigations in its consumers."
+  learnMore:
+    - { title: "Agent Space Constellations (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html" }
+
+- id: devops-constellation-not-transitive
+  course: devops
+  section: components-and-architecture
+  concept: constellations
+  type: single
+  difficulty: 2
+  prompt: "Agent Space A leads B, and B leads C. A's investigation points at resources owned by C. What does the course say about this setup?"
+  choices:
+    - text: "A has no access to C, because connections do not pass through B"
+      correct: true
+    - text: "A reaches C automatically through B, since leadership chains"
+      correct: false
+      why: "Connections are not transitive. A link from A to B and from B to C gives A nothing on C."
+    - text: "Fix it by adding A as a second lead of C"
+      correct: false
+      why: "An Agent Space can have only one lead, and C already has B."
+    - text: "A engages C anyway, because the findings point to something C owns"
+      correct: false
+      why: "Findings decide which connected space to engage, but only across a direct connection."
+  explain: "Keep constellations flat: connections do not chain, each space has a single lead, and every extra handoff adds latency."
+  learnMore:
+    - { title: "Agent Space Constellations (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html" }
+
+- id: devops-constellation-what-stays-separate
+  course: devops
+  section: components-and-architecture
+  concept: constellations
+  type: multi
+  difficulty: 2
+  prompt: "Two teams connect their Agent Spaces in a constellation. Which statements are true?"
+  choices:
+    - text: "Each space keeps its own integrations and users"
+      correct: true
+    - text: "Each owner creates their own side of the connection with their own IAM role"
+      correct: true
+    - text: "Findings are shared in real time when a connected space is engaged"
+      correct: true
+    - text: "The member space takes over the lead's integrations and AWS account access"
+      correct: false
+      why: "Connecting does not copy access or tools across. Each space keeps its own account access and integrations."
+    - text: "Every investigation in one space automatically engages the other"
+      correct: false
+      why: "A connected space is engaged only when the findings point to something it owns."
+  explain: "A constellation coordinates one investigation across spaces while keeping each team's boundary. Ownership and permissions stay put; context flows only when it is needed."
+  learnMore:
+    - { title: "Agent Space Constellations (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html" }
+
+- id: devops-operator-app-access
+  course: devops
+  section: components-and-architecture
+  concept: operator-app
+  type: single
+  difficulty: 2
+  prompt: "An external contractor with no AWS credentials must follow an investigation: its timeline, topology and chat. What is the intended way to give them access?"
+  choices:
+    - text: "Through the operator application, signing in through your identity provider"
+      correct: true
+    - text: "Create an IAM user with production AWS Console access"
+      correct: false
+      why: "The operator app exists so people can investigate without console permissions. Granting production console access goes against least privilege."
+    - text: "Share a CloudWatch dashboard of the affected service"
+      correct: false
+      why: "A dashboard shows metrics, but not the investigation's history, hypotheses, timeline or chat."
+    - text: "Export the investigation from the AWS Console and email it to them"
+      correct: false
+      why: "That gives a static copy. The contractor could not watch progress or steer through chat."
+  explain: "The operator app runs outside the AWS Console. It supports SSO through identity providers as well as IAM, and it offers investigation history, topology, timeline and chat."
+  learnMore:
+    - { title: "What are Ops Agent Spaces? (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-are-devops-agent-spaces.html" }
+
+- id: devops-ai-workload-specialist
+  course: devops
+  section: integrations-and-observability
+  concept: specialist-capabilities
+  type: single
+  difficulty: 3
+  prompt: "A team's Amazon Bedrock AgentCore app gives poor answers. They suspect retrieval quality and a missing guardrail. Which specialist capability fits best?"
+  choices:
+    - text: "AI workload operations"
+      correct: true
+    - text: "FinOps (preview)"
+      correct: false
+      why: "FinOps answers cost questions, finds cost anomalies and suggests rightsizing, idle resource and Savings Plans changes. It does not check model configuration."
+    - text: "Networking (preview)"
+      correct: false
+      why: "Networking handles connectivity across accounts and Regions, such as missing or misconfigured firewalls, not answer quality."
+    - text: "AWS Well-Architected optimization"
+      correct: false
+      why: "This specialist reviews infrastructure against Well-Architected best practices. It is not built to diagnose a Bedrock deployment."
+  explain: "AI workload operations uses skills based on real support cases to check Bedrock, AgentCore and SageMaker setups, including permissions, token spend, guardrails and retrieval quality."
+  learnMore:
+    - { title: "Specialists (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-specialists-index.html" }
+
+- id: devops-partner-connector
+  course: devops
+  section: integrations-and-observability
+  concept: mcp-integrations
+  type: single
+  difficulty: 2
+  prompt: "Your team traces requests with Honeycomb, which is not a built-in integration. What is the lowest-effort way to give Ops Agent that data?"
+  choices:
+    - text: "Add Honeycomb's partner connector in the console, an MCP server that the partner hosts"
+      correct: true
+    - text: "Build and host your own MCP server for Honeycomb in your AWS account"
+      correct: false
+      why: "Custom MCP servers are meant for in-house or unsupported tools. For a partner in the catalog, the partner already hosts the server, so you deploy nothing."
+    - text: "Forward all Honeycomb data into CloudWatch first"
+      correct: false
+      why: "Moving telemetry is unnecessary. Ops Agent reads from the tools you already run."
+    - text: "Wait until Honeycomb joins the built-in list"
+      correct: false
+      why: "Partner connectors exist today, alongside the built-in integrations such as Datadog, Dynatrace, Grafana, New Relic and Splunk."
+  explain: "About 20 partner connectors are available in the console. Each one is a partner-hosted MCP server, so you can add it without deploying anything to your account."
+  learnMore:
+    - { title: "Ops Agent connectors catalog", url: "https://aws.github.io/tools-for-devops-agent/connectors/" }
+    - { title: "Connecting MCP Servers (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-connecting-mcp-servers.html" }
+
+- id: devops-integration-jobs
+  course: devops
+  section: integrations-and-observability
+  concept: built-in-integrations
+  type: multi
+  difficulty: 2
+  prompt: "Built-in integrations are grouped by the job they do. Which tool-to-job pairings are correct?"
+  choices:
+    - text: "PagerDuty: incident management (tickets, paging, on-call)"
+      correct: true
+    - text: "Azure DevOps: code and CI/CD"
+      correct: true
+    - text: "Grafana: observability (metrics, logs, traces, alarms)"
+      correct: true
+    - text: "ServiceNow: collaboration"
+      correct: false
+      why: "ServiceNow is in the incident management group, for ticket assignment and tracking. Collaboration means Slack and Microsoft Teams."
+    - text: "Microsoft Teams: incident management"
+      correct: false
+      why: "Teams is a collaboration integration, used to share findings and chat with the agent."
+  explain: "Knowing which job each integration does helps you plan an Agent Space: telemetry sources for evidence, repositories for change correlation, ticketing and paging for triggers, and chat for collaboration."
+
+- id: devops-webhook-trigger-chain
+  course: devops
+  section: getting-started
+  concept: investigation-triggers
+  type: single
+  difficulty: 3
+  prompt: "You want every production CloudWatch alarm to start an Ops Agent investigation automatically, with nobody involved. Which setup matches the course's example?"
+  choices:
+    - text: "Alarm event goes to EventBridge; a Lambda function it triggers posts to the Ops Agent webhook"
+      correct: true
+    - text: "The on-call engineer mentions the agent in Slack whenever the alarm fires"
+      correct: false
+      why: "A chat mention is a valid trigger, but a manual one. It depends on a person noticing the alarm."
+    - text: "Add the alarm to the Agent Space as a resource association"
+      correct: false
+      why: "Resource associations (CloudFormation stacks or tags) set what the agent covers. They do not start investigations."
+    - text: "Start each investigation from the operator application"
+      correct: false
+      why: "Starting from the operator app is manual, which is useful for ad hoc problems but not for automatic response."
+  explain: "Webhooks are the main path for automatic investigations. CloudWatch or third-party monitors post incident events to the agent's webhook endpoint, here through EventBridge and Lambda."
+  learnMore:
+    - { title: "Invoking Ops Agent through Webhook (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-invoking-devops-agent-through-webhook.html" }
+
+- id: devops-duplicate-agent-spaces
+  course: devops
+  section: getting-started
+  concept: agent-space-design
+  type: single
+  difficulty: 2
+  prompt: "Two teams each set up an Agent Space that covers the same ServiceNow assignment group. What problem should you expect, and what is the recommended fix?"
+  choices:
+    - text: "One incident starts several investigations; give the scope a single owner and link related spaces in a constellation"
+      correct: true
+    - text: "The second Agent Space silently ignores the incident, so nothing breaks"
+      correct: false
+      why: "Both spaces react to the same incident. That duplicate work is exactly what the course warns about."
+    - text: "The two Agent Spaces merge automatically into one"
+      correct: false
+      why: "Agent Spaces never merge, not even in a constellation. Each keeps its own configuration."
+    - text: "Ops Agent deduplicates them, so the fix is to add a third space as a tiebreaker"
+      correct: false
+      why: "There is no tiebreaker; a third overlapping space would only add another duplicate investigation."
+  explain: "Overlapping scopes cause duplicate investigations. When related services belong to different teams, connect their spaces in a constellation instead of making them overlap."
+  learnMore:
+    - { title: "Agent Space Constellations (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html" }
+
+- id: devops-agent-space-region
+  course: devops
+  section: getting-started
+  concept: agent-space-design
+  type: single
+  difficulty: 3
+  prompt: "Your investigation data must stay in the EU, but your apps run in us-east-1 and ap-southeast-1. Where do you create the Agent Space?"
+  choices:
+    - text: "In a supported EU Region; it can still monitor apps in any Region"
+      correct: true
+    - text: "One Agent Space in each Region where the apps run"
+      correct: false
+      why: "An Agent Space can watch applications in any Region and account. Splitting by Region adds overlap and does not help with residency."
+    - text: "In us-east-1, because the space must live next to the largest workload"
+      correct: false
+      why: "There is no co-location rule. And because data stays in the Region where you create the space, this would break the EU requirement."
+    - text: "The Region does not matter, because Agent Space data is stored globally"
+      correct: false
+      why: "The data is stored in the Region where you create the Agent Space. That is why you choose the Region with residency in mind."
+  explain: "Choose the Agent Space Region for data residency, from the supported list. Where it stores data is separate from what it monitors."
+  learnMore:
+    - { title: "Supported Regions (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-supported-regions.html" }
+
+- id: devops-mcp-connection-steps
+  course: devops
+  section: getting-started
+  concept: mcp-integrations
+  type: multi
+  difficulty: 2
+  prompt: "You are adding your in-house MCP server to an Agent Space. Which steps belong in the setup?"
+  choices:
+    - text: "Register an HTTP-reachable endpoint URL with a clear name"
+      correct: true
+    - text: "Pick an auth method (OAuth, an API key, or server-to-server) and keep scopes read-only where you can"
+      correct: true
+    - text: "Choose which of the server's exposed tools to enable"
+      correct: true
+    - text: "Use an admin-scoped credential so that every tool works"
+      correct: false
+      why: "The guidance is the opposite: grant read-only scopes wherever possible. The tools the agent calls only need to read data."
+    - text: "Skip verification, because the agent validates tools on first use"
+      correct: false
+      why: "Verifying is its own step: check that the agent can reach the server and that the tools return the data you expect."
+  explain: "Register, authenticate with least privilege, enable only the relevant tools, then verify. That gives the agent useful internal context without broad access."
+  learnMore:
+    - { title: "Connecting MCP Servers (AWS Ops Agent user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-connecting-mcp-servers.html" }
+
+- id: devops-prevention-over-firefighting
+  course: devops
+  section: summary-and-resources
+  concept: incident-prevention
+  type: single
+  difficulty: 2
+  prompt: "The same kind of outage hits your team every few weeks, and each investigation goes well. Which Ops Agent habit from the course's takeaways targets the repetition itself?"
+  choices:
+    - text: "Act on its prevention recommendations, which come from patterns across past incidents"
+      correct: true
+    - text: "Turn on directed actions so the agent fixes each recurrence faster"
+      correct: false
+      why: "Directed actions decide whether the agent may apply approved mitigation changes. Faster fixes still treat each recurrence, not its systemic cause."
+    - text: "Create a second Agent Space for the same service to double-check"
+      correct: false
+      why: "Overlapping Agent Spaces cause duplicate investigations and do nothing to stop recurrence."
+    - text: "Lower alarm thresholds so investigations start earlier"
+      correct: false
+      why: "Earlier detection still means firefighting. The prevention capability looks for recurring failure modes and systemic weaknesses instead."
+  explain: "Between incidents, the agent reviews history for repeated failure modes, architecture weak spots and links between deployments and incidents. It then recommends changes to observability, infrastructure and pipelines, moving you from reacting to preventing."
+  learnMore:
+    - { title: "About AWS Ops Agent (user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent.html" }

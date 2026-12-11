@@ -1,0 +1,588 @@
+# Cards for "Introduction to Well-Architected Optimization in AWS Ops Agent".
+# Original wording (CC BY 4.0); see docs/content-contract.md.
+
+# --- Introducing Well-Architected Optimization ---
+
+- id: well-architected-ops-agent-read-only
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: access-channels
+  type: single
+  difficulty: 2
+  prompt: >-
+    In an Ops Agent chat, an engineer reviews a Well-Architected optimization finding and types
+    "go ahead and apply this fix to my bucket." What should the engineer expect?
+  choices:
+    - text: Ops Agent explains the change but does not make it; the team applies it themselves, for example with the remediation the Well-Architected experience offers.
+      correct: true
+    - text: Ops Agent runs the fix immediately, because the connected agent profile grants it write access.
+      correct: false
+      why: The integration only reads. Agent profile permissions let Ops Agent fetch findings and recommendations, not change resources.
+    - text: Ops Agent marks the recommendation as completed in the agent profile, which triggers the fix.
+      correct: false
+      why: Ops Agent does not modify agent profiles or recommendations either; it is a reader of that data.
+    - text: Ops Agent opens an architecture review, which deploys the corrected template.
+      correct: false
+      why: Architecture reviews analyse IaC templates and return suggestions; they never deploy anything, and Ops Agent does not start them for you.
+  explain: >-
+    Connecting Well-Architected optimization to Ops Agent is a read-only integration. Ops Agent
+    can surface and explain recommendations, but changing resources stays a deliberate team action.
+  learnMore:
+    - title: "AWS Ops Agent: Well-Architected optimization specialist"
+      url: https://docs.aws.amazon.com/devopsagent/latest/userguide/specialists-well-architected-optimization.html
+
+- id: well-architected-access-channels
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: access-channels
+  type: multi
+  difficulty: 1
+  prompt: >-
+    A team wants to work with the same agent profiles, goals and recommendations from more than one
+    place. Which entry points give them that? (Choose all that apply.)
+  choices:
+    - text: AWS Ops Agent, by asking about recommendations in an agent space chat
+      correct: true
+    - text: The AWS Well-Architected console
+      correct: true
+    - text: The public API (directly, or through the AWS MCP Server)
+      correct: true
+    - text: A separate set of profiles stored inside the Ops Agent agent space
+      correct: false
+      why: Ops Agent keeps no profiles of its own. It reads the profiles that live in Well-Architected optimization, so there is nothing to duplicate.
+  explain: >-
+    All three channels sit on top of one shared set of agent profiles, business goals and
+    recommendations. Ops Agent is a chat window onto that data, not a second copy of it.
+  learnMore:
+    - title: What is Well-Architected optimization?
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization.html
+
+- id: well-architected-connecting-profiles
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: access-channels
+  type: flip
+  difficulty: 1
+  prompt: >-
+    When you connect Well-Architected optimization to an Ops Agent agent space, how many agent
+    profiles can you pick, and what if you have none yet?
+  answer: >-
+    You choose between one and five agent profiles that already exist. With no profile yet, Ops
+    Agent redirects you to the Well-Architected console, where you build the profile yourself.
+  explain: >-
+    Profiles are owned and built in Well-Architected optimization. Ops Agent only consumes them, and
+    its answers use the permissions of the profiles you connected.
+  learnMore:
+    - title: "AWS Ops Agent: Well-Architected optimization specialist"
+      url: https://docs.aws.amazon.com/devopsagent/latest/userguide/specialists-well-architected-optimization.html
+
+- id: well-architected-where-recommendations-live
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: data-residency
+  type: single
+  difficulty: 2
+  prompt: >-
+    An Ops Agent admin plans to remove the Well-Architected optimization specialist from an agent
+    space. Where do the agent profiles and recommendations actually live, and what happens to them?
+  choices:
+    - text: They stay in Well-Architected optimization. Ops Agent only reads them on demand, so removing the specialist deletes nothing there.
+      correct: true
+    - text: Ops Agent holds a synced copy of every profile and recommendation, which is purged when the specialist is removed.
+      correct: false
+      why: Ops Agent keeps no copy of its own; it fetches recommendations through the agent space role when asked.
+    - text: They are stored in the agent space, so removing the specialist deletes the profiles too.
+      correct: false
+      why: Profiles are created and stored in Well-Architected optimization, and removing the specialist leaves that data untouched.
+    - text: They move into Ops Agent storage at connection time and fall under Ops Agent data handling from then on.
+      correct: false
+      why: The source data stays with Well-Architected optimization under AWS Support practices. Only recommendations quoted in chats or investigations become Ops Agent data.
+  explain: >-
+    Ops Agent is a reader, not a store. Profiles and recommendations remain in Well-Architected
+    optimization; only what surfaces in a chat or investigation becomes part of Ops Agent's own data.
+  learnMore:
+    - title: "AWS Ops Agent: Well-Architected optimization specialist (Data handling)"
+      url: https://docs.aws.amazon.com/devopsagent/latest/userguide/specialists-well-architected-optimization.html
+
+- id: well-architected-support-plan
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: access-channels
+  type: single
+  difficulty: 1
+  prompt: >-
+    A startup on the AWS Developer Support plan wants to try Well-Architected optimization through
+    Ops Agent. What stands in the way?
+  choices:
+    - text: It requires a Business+ or higher AWS Support plan.
+      correct: true
+    - text: Nothing; it is included with every AWS account at no extra entitlement.
+      correct: false
+      why: It is gated by support plan. Developer and Business tier customers do not get access.
+    - text: They must first complete a Well-Architected Framework Review with an AWS Solutions Architect.
+      correct: false
+      why: A WAFR is a separate, human-led practice and is not a prerequisite for the service.
+    - text: They need an AWS Organizations management account with at least ten member accounts.
+      correct: false
+      why: Organizations onboarding is optional and helps at scale; it is not an entry requirement.
+  explain: >-
+    Access depends on the support plan: Business+ or higher. Enterprise Support and above also
+    lifts the commercial limit on how many agent profiles you can have.
+  learnMore:
+    - title: What is Well-Architected optimization? (Availability)
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization.html
+
+- id: well-architected-recommendation-scope-order
+  course: well-architected
+  section: introducing-well-architected-optimization
+  concept: recommendation-types
+  type: order
+  difficulty: 1
+  prompt: Put the three recommendation types in order from the narrowest scope to the broadest.
+  steps:
+    - Resource-level (one AWS resource)
+    - Application-level (related resources acting as one application)
+    - Architecture-level (the workload design, as expressed in IaC templates)
+  explain: >-
+    Each type widens the lens: a single resource, then the resources that make up an application,
+    then the design of the whole workload.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+
+# --- Understanding How Well-Architected Optimization Builds Context ---
+
+- id: well-architected-foundational-data
+  course: well-architected
+  section: building-context
+  concept: foundational-vs-contextual
+  type: multi
+  difficulty: 2
+  prompt: >-
+    You are sorting inputs into "what the environment tells us" versus "what the team tells us."
+    Which belong to the environment-derived (foundational) group? (Choose all that apply.)
+  choices:
+    - text: Results of AWS Trusted Advisor checks
+      correct: true
+    - text: CPU and latency metrics observed on the resources
+      correct: true
+    - text: How each resource is currently configured
+      correct: true
+    - text: A goal to halve checkout errors before the holiday season
+      correct: false
+      why: That is a business goal, which is context the team supplies. The environment cannot reveal what outcome the business wants.
+    - text: An architecture overview written by the application owner
+      correct: false
+      why: That is application context. It explains what the workload is and why it matters, rather than describing its technical state.
+  explain: >-
+    Foundational data tells you what exists, how it is set up and how it behaves. Goals and
+    application details are contextual: they tell the service what those signals mean.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+
+- id: well-architected-writing-goals
+  course: well-architected
+  section: building-context
+  concept: business-goals
+  type: single
+  difficulty: 2
+  prompt: >-
+    A FinOps lead is drafting a business goal for an agent profile. Which draft is most likely to
+    produce sharply ranked recommendations?
+  choices:
+    - text: "This quarter, we want to lower Amazon RDS spend 15% by moving non-production databases to smaller instance classes."
+      correct: true
+    - text: "Improve cost."
+      correct: false
+      why: A vague goal has no target, time frame or method, so the resulting ranking stays broad and unfocused.
+    - text: 'Four separate goals: "cut cost", "reduce spend", "lower the bill" and "save money on compute."'
+      correct: false
+      why: Several overlapping goals on the same pillar compete with each other and water down the prioritisation.
+    - text: "Make the platform better across all four pillars."
+      correct: false
+      why: Each goal maps to one target pillar; a catch-all goal gives the service nothing specific to rank against.
+  explain: >-
+    Good goals are specific, measurable, time-bound and tied to one pillar. The course offers a
+    simple fill-in pattern for writing them.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+    - title: "Well-Architected Framework: Cost optimization pillar"
+      url: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+
+- id: well-architected-scheduled-generation-prereqs
+  course: well-architected
+  section: building-context
+  concept: agent-profile
+  type: multi
+  difficulty: 2
+  prompt: >-
+    A new agent profile exists, but scheduled recommendation generation has not started. What must
+    the profile contain before it will run? (Choose all that apply.)
+  choices:
+    - text: At least one business goal
+      correct: true
+    - text: At least one application context
+      correct: true
+    - text: A completed architecture review of the team's IaC
+      correct: false
+      why: Architecture reviews are separate, on-demand runs. Scheduled generation of resource- and application-level recommendations does not depend on them.
+    - text: A connection to an AWS Ops Agent agent space
+      correct: false
+      why: Ops Agent is only one way to read the results. Generation happens in Well-Architected optimization with or without it.
+  explain: >-
+    Goals tell the service what matters and application context tells it what it is looking at.
+    With both in place, scheduled generation can begin.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+
+- id: well-architected-profile-at-scale
+  course: well-architected
+  section: building-context
+  concept: agent-profile
+  type: single
+  difficulty: 2
+  prompt: >-
+    A Cloud Center of Excellence built an agent profile for a shared platform. Application teams
+    in other AWS accounts need to see and act on its recommendations. What fits best?
+  choices:
+    - text: The profile's creator shares it with those accounts so the teams nearest the workloads can work from it.
+      correct: true
+    - text: Each team rebuilds an identical profile in its own account and keeps the goals in sync by hand.
+      correct: false
+      why: Profiles can be shared, so duplicating them only adds drift and maintenance.
+    - text: Grant the teams write access through Ops Agent so they can edit the CCoE's recommendations.
+      correct: false
+      why: Ops Agent reads recommendations; it is not a way to grant edit rights over another team's profile.
+    - text: Move every application into a single AWS account so one profile can see it.
+      correct: false
+      why: Profiles already span multiple accounts and Regions, and Organizations onboarding with delegated administration covers large estates.
+  explain: >-
+    Two features help across an organisation: onboarding many accounts through AWS Organizations
+    with delegated admin, and sharing a profile with other accounts.
+  learnMore:
+    - title: What is Well-Architected optimization?
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization.html
+
+- id: well-architected-goal-drives-setup
+  course: well-architected
+  section: building-context
+  concept: business-goals
+  type: single
+  difficulty: 3
+  prompt: >-
+    After an incident where internal data was exposed, a company sets a goal to remove public
+    access from storage used by its customer portals. How should that goal shape the rest of the setup?
+  choices:
+    - text: Make Security a target pillar, scope the profile to the accounts and Regions hosting the portals, and add the portals as application context first.
+      correct: true
+    - text: Select all four pillars and add one goal per pillar so nothing is missed.
+      correct: false
+      why: Pillars without a real goal behind them add noise. Goals decide what gets presented and how high it ranks.
+    - text: Add application context for every application in the company before writing any goals.
+      correct: false
+      why: The goal should lead. It tells you which applications are worth describing first.
+    - text: Skip goals and rely on the Security pillar alone to rank the findings.
+      correct: false
+      why: Pillars only set which areas are in scope. Without goals, the service has no business outcome to prioritise against.
+  explain: >-
+    Goals come first and steer everything after them: which pillars are targeted, where the profile
+    looks, and which applications get described.
+  learnMore:
+    - title: "Well-Architected Framework: Security pillar"
+      url: https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+
+- id: well-architected-pillars-vs-goals
+  course: well-architected
+  section: building-context
+  concept: business-goals
+  type: flip
+  difficulty: 2
+  prompt: >-
+    Target pillars and business goals both live in the agent profile. What job does each one do?
+  answer: >-
+    Target pillars mark which of the four analysed areas (cost optimization, security, resilience,
+    performance) are in scope. Goals, each tied to one pillar, decide which recommendations appear
+    and whether they rank high, medium or low.
+  explain: >-
+    Choosing pillars does not make other concerns vanish; it fences the analysis. Goals then say
+    what matters most inside that fence.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+
+- id: well-architected-context-layer-roles
+  course: well-architected
+  section: building-context
+  concept: resource-relationships
+  type: single
+  difficulty: 2
+  prompt: >-
+    The service already knows which resources belong to an application. What extra insight does
+    topology (resource relationship) information give it?
+  choices:
+    - text: Which components depend on each other, so it can tell when changing one could ripple into another.
+      correct: true
+    - text: How business-critical the application is.
+      correct: false
+      why: Criticality comes from application context, which the team describes; topology shows connections, not importance.
+    - text: Which accounts and Regions are analysed.
+      correct: false
+      why: That is the agent profile's job, since it sets the environment-level scope.
+    - text: How heavily each resource is being used.
+      correct: false
+      why: Utilisation is foundational data observed from the environment, not something relationships reveal.
+  explain: >-
+    A handy split: goals are the drivers, the profile is the scope, application context is the
+    meaning, and relationships are the dependencies.
+  learnMore:
+    - title: Well-Architected optimization concepts and terminology
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-concepts.html
+
+# --- Exploring Well-Architected Optimization Recommendations ---
+
+- id: well-architected-priority-source
+  course: well-architected
+  section: exploring-recommendations
+  concept: recommendation-signals
+  type: single
+  difficulty: 2
+  prompt: >-
+    Which recommendation field does the service set by weighing the profile's business goals
+    together with the potential impact of the issue?
+  choices:
+    - text: Priority (high, medium or low)
+      correct: true
+    - text: Impact (high, medium or low)
+      correct: false
+      why: Impact rates how severe the issue itself is. It feeds into priority but is not derived from your goals.
+    - text: Effort (small, medium or large)
+      correct: false
+      why: Effort estimates how much implementation work the fix needs, independent of your goals.
+    - text: Recommendation type
+      correct: false
+      why: Type only states where the improvement applies (resource, application or architecture).
+  explain: >-
+    Priority answers "how much attention should this get?" and is the field most directly shaped by
+    your goals. Impact and effort add severity and cost-of-work so the team can compare.
+  learnMore:
+    - title: Viewing recommendations in Well-Architected optimization
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-view-rec.html
+
+- id: well-architected-remediation-models
+  course: well-architected
+  section: exploring-recommendations
+  concept: remediation
+  type: multi
+  difficulty: 2
+  prompt: >-
+    Which statements about the two remediation models are correct? (Choose all that apply.)
+  choices:
+    - text: Guided actions are AI-generated steps tailored to the affected resources, which the team reviews, tests and runs.
+      correct: true
+    - text: For supported checks, a ready-to-run fix is packaged as an AWS Systems Manager Automation runbook that runs when the team triggers it.
+      correct: true
+    - text: Guided actions are executed by Well-Architected optimization during the next scheduled refresh.
+      correct: false
+      why: Guided actions are advisory. The service never runs them on the team's behalf.
+    - text: Every recommendation comes with a ready-to-run runbook fix.
+      correct: false
+      why: Ready-to-run fixes exist only for supported checks; other recommendations rely on guided actions.
+  explain: >-
+    Guided actions can include console steps, CLI commands, SDK code or updated IaC. Runbook fixes
+    are one action away, but the team still decides when they run.
+  learnMore:
+    - title: Related services (runbooks and baseline signals)
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-related-services.html
+
+# --- Understanding Trade-Offs and Decision Support ---
+
+- id: well-architected-trade-off-contents
+  course: well-architected
+  section: trade-offs-and-decision-support
+  concept: cross-pillar-effects
+  type: multi
+  difficulty: 1
+  prompt: >-
+    You open the trade-offs part of a recommendation. What can a trade-off entry tell you? (Choose all that apply.)
+  choices:
+    - text: Which other pillar could suffer
+      correct: true
+    - text: How risky it is, rated low, medium or high
+      correct: true
+    - text: A mitigation to reduce or manage the downside
+      correct: true
+    - text: The expected positive impact on another pillar
+      correct: false
+      why: Positive side effects are recorded separately as cross-pillar benefits, not as trade-offs.
+    - text: A guaranteed dollar figure for the extra cost
+      correct: false
+      why: A trade-off explains the risk and the condition behind it; it is not a cost quote.
+  explain: >-
+    Benefits and trade-offs are kept apart. A trade-off adds the affected pillar, what could
+    degrade and why, a risk rating and a mitigation.
+  learnMore:
+    - title: Viewing recommendations in Well-Architected optimization (Trade-offs)
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-view-rec.html
+
+- id: well-architected-rightsizing-trade-off
+  course: well-architected
+  section: trade-offs-and-decision-support
+  concept: cross-pillar-effects
+  type: single
+  difficulty: 3
+  prompt: >-
+    A cost recommendation suggests downsizing a checkout service's database. It lists a
+    high-risk performance trade-off. The profile's main goal is keeping checkout latency low. What
+    is the most sound response?
+  choices:
+    - text: Treat the trade-off as weighing heavily because it cuts against the stated goal; check whether the mitigation protects latency before deciding.
+      correct: true
+    - text: Apply it, because the recommendation's primary pillar is cost and that outweighs side effects.
+      correct: false
+      why: The primary pillar is not automatically the winner. The team's goals decide how much each effect matters.
+    - text: Assume the service would have hidden it if the trade-off really conflicted with the goal.
+      correct: false
+      why: The service surfaces effects so the team can decide; it does not choose between competing priorities for you.
+    - text: Ignore the risk rating, since any listed mitigation makes the trade-off irrelevant.
+      correct: false
+      why: A mitigation is an option to evaluate for fit, not proof the risk has gone away.
+  explain: >-
+    The same trade-off can be fine for one workload and unacceptable for another. Here it collides
+    with the goal, so mitigation and context must be weighed before acting.
+  learnMore:
+    - title: "Well-Architected Framework: Performance efficiency pillar"
+      url: https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+    - title: "Well-Architected Framework: Cost optimization pillar"
+      url: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+
+# --- Improving Workloads Before and After Deployment ---
+
+- id: well-architected-architecture-review-facts
+  course: well-architected
+  section: before-and-after-deployment
+  concept: architecture-review
+  type: single
+  difficulty: 2
+  prompt: Which statement about an architecture review in Well-Architected optimization is accurate?
+  choices:
+    - text: A team starts it on demand from the console dashboard or the API, and it can return updated templates in the same IaC language it was given.
+      correct: true
+    - text: It runs automatically on every scheduled refresh of the profile.
+      correct: false
+      why: Scheduled refreshes cover resource- and application-level recommendations only. Architecture reviews run only when someone starts one.
+    - text: It converts Terraform or AWS CDK projects into AWS CloudFormation before suggesting fixes.
+      correct: false
+      why: Fixes come back in the source language; CloudFormation, Terraform and AWS CDK are all supported as they are.
+    - text: It needs the resources to be deployed so it can read their utilisation.
+      correct: false
+      why: It works on the code before deployment, so there is no runtime data to read; it reasons about intended design.
+  explain: >-
+    Architecture reviews are the manual, pre-deployment path and the only source of
+    architecture-level recommendations. They can still be prioritised against the profile's goals.
+  learnMore:
+    - title: Conducting architecture reviews
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-architecture-reviews.html
+
+- id: well-architected-refresh-after-change
+  course: well-architected
+  section: before-and-after-deployment
+  concept: recommendation-refresh
+  type: single
+  difficulty: 3
+  prompt: >-
+    A team just moved its production database to a Multi-AZ setup and wants recommendations that
+    reflect it now, not at the next scheduled cycle. What should they do?
+  choices:
+    - text: Trigger an on-demand refresh of the profile's recommendations.
+      correct: true
+    - text: Start an architecture review of the running database.
+      correct: false
+      why: Architecture reviews analyse IaC templates and produce architecture-level output; they do not re-scan deployed resources.
+    - text: Ask Ops Agent to regenerate the recommendations from chat.
+      correct: false
+      why: Ops Agent only reads existing recommendations; regeneration happens in Well-Architected optimization.
+    - text: Delete and recreate the agent profile so analysis restarts from scratch.
+      correct: false
+      why: That throws away goals and context for no reason; a refresh does the job.
+  explain: >-
+    Deployed workloads are re-evaluated on a recurring schedule, and teams can trigger a refresh
+    after a significant change (manual refreshes are limited to once every 7 days). Multi-AZ is a
+    resilience change; in the Framework that pillar is called Reliability.
+  learnMore:
+    - title: What is Well-Architected optimization? (How it works)
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization.html
+    - title: "Well-Architected Framework: Reliability pillar"
+      url: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+
+# --- Fitting Well-Architected Optimization into Well-Architected Practices ---
+
+- id: well-architected-baseline-before-profile
+  course: well-architected
+  section: well-architected-practices
+  concept: baseline-signals
+  type: flip
+  difficulty: 2
+  prompt: >-
+    Do you need an agent profile before Well-Architected optimization shows anything at all? What
+    changes once you add one?
+  answer: >-
+    No. Baseline recommendations built from ingested findings (Trusted Advisor, Compute Optimizer,
+    Security Hub CSPM, Resilience Hub, Cost Optimization Hub) appear first. Goals and application
+    context then turn them into personalised, goal-ranked recommendations.
+  explain: >-
+    The service builds on signals you already have, then layers goal-based ranking, workload
+    context, cross-pillar analysis and remediation on top.
+  learnMore:
+    - title: Related services
+      url: https://docs.aws.amazon.com/wellarchitected/latest/userguide/optimization-related-services.html
+    - title: AWS Trusted Advisor
+      url: https://aws.amazon.com/premiumsupport/technology/trusted-advisor/
+
+- id: well-architected-review-name-clash
+  course: well-architected
+  section: well-architected-practices
+  concept: wafr
+  type: single
+  difficulty: 2
+  prompt: >-
+    A manager says: "We ran an architecture review on our Terraform last week, so our
+    Well-Architected Framework Review is done." What is wrong with that?
+  choices:
+    - text: The two are different things; an architecture review is automated IaC analysis, while a WAFR is a human-led conversation about design decisions with the workload's owners.
+      correct: true
+    - text: Nothing; "architecture review" is simply the new name for a WAFR.
+      correct: false
+      why: The names are similar but the activities are not. One is a machine analysis of templates, the other a structured discussion.
+    - text: A WAFR only counts if it is repeated weekly, so last week's review has expired.
+      correct: false
+      why: AWS does advise revisiting WAFRs as workloads evolve, but there is no weekly rule; the real gap is that no WAFR took place.
+    - text: Architecture reviews only support CloudFormation, so a Terraform review is not valid.
+      correct: false
+      why: Terraform is supported, alongside CloudFormation and AWS CDK.
+  explain: >-
+    Automated recommendations and a WAFR complement each other. The WAFR adds what software cannot:
+    people reasoning together about trade-offs, risks and priorities.
+  learnMore:
+    - title: AWS Well-Architected Framework
+      url: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+
+- id: well-architected-wafr-phases
+  course: well-architected
+  section: well-architected-practices
+  concept: wafr
+  type: order
+  difficulty: 1
+  prompt: Order the three broad phases of a Well-Architected Framework Review.
+  steps:
+    - Prepare for the review
+    - Review the workload against AWS best practices
+    - Improve the workload based on what was found
+  explain: >-
+    A WAFR is framed as a conversation, not an audit, and AWS recommends repeating it as the
+    architecture changes rather than treating it as a one-off.
+  learnMore:
+    - title: AWS Well-Architected Framework
+      url: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html

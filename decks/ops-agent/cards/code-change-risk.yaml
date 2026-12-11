@@ -1,0 +1,462 @@
+# Cards for "Introduction to Code Change Risk Analysis in AWS Ops Agent".
+- id: code-change-risk-feature-identity
+  course: code-change-risk
+  section: course-introduction
+  concept: feature-identity
+  type: flip
+  difficulty: 1
+  prompt: "In one breath: what does code change risk analysis do, and under which earlier names might you meet it in older docs?"
+  answer: "It checks a proposed change for production risk before deployment, using what Ops Agent knows about your repos, dependencies and environments. The service was AWS DevOps Agent; the feature was release readiness review in preview."
+  explain: "Ops Agent was renamed from AWS DevOps Agent, and the preview feature release readiness review became code change risk analysis at general availability. Preview-era release testing is gone."
+  learnMore:
+    - { title: "What's new in AWS Ops Agent", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/whats-new.html" }
+
+- id: code-change-risk-four-checks
+  course: code-change-risk
+  section: introduction
+  concept: four-checks
+  type: multi
+  difficulty: 1
+  prompt: "Which of these are among the four checks that make up a code change risk analysis?"
+  choices:
+    - { text: "Standards evaluation", correct: true }
+    - { text: "Cross-repository dependency analysis", correct: true }
+    - { text: "Production intelligence", correct: true }
+    - text: "A separate access-control check that you switch on per repository"
+      correct: false
+      why: "Access controls are evaluated inside every analysis and show up as access-control findings; they are not a fourth (or fifth) switchable check."
+    - text: "Load testing against live production traffic"
+      correct: false
+      why: "Nothing touches live traffic. The fourth check is automatic verification testing, which builds and tests the change in an AWS-managed environment."
+  explain: "Every analysis weighs your standards, consumers in other repositories and the production environment, plus automatic verification testing when the depth includes it. Access controls are assessed as part of the whole analysis."
+  learnMore:
+    - { title: "Code change risk analysis (user guide)", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-code-change-risk-analysis-index.html" }
+
+- id: code-change-risk-check-for-written-rule
+  course: code-change-risk
+  section: introduction
+  concept: four-checks
+  type: single
+  difficulty: 3
+  prompt: "Your team's instructions say to warn when new outbound HTTP calls have no timeout. A pull request adds such a call to the checkout service. Which check is the one that raises this warning?"
+  choices:
+    - { text: "Standards evaluation", correct: true }
+    - text: "Production intelligence"
+      correct: false
+      why: "Production intelligence reads the running environment (metrics, alarms, IAM and resource policies, data flows). It does not apply your written rules."
+    - text: "Cross-repository dependency analysis"
+      correct: false
+      why: "That check looks for consumers in other repositories that the change would break, not for violations of your own coding rules."
+    - text: "Automatic verification testing"
+      correct: false
+      why: "Verification testing builds the code and runs generated tests. A missing timeout rarely fails a build; the rule lives in your instructions."
+  explain: "Standards evaluation compares the change with your organization's natural-language instructions and skills (or general best practices when you have none). A warn-level rule produces a Warning finding."
+
+- id: code-change-risk-indexing-warmup
+  course: code-change-risk
+  section: prepare
+  concept: repository-indexing
+  type: single
+  difficulty: 3
+  prompt: "Fifteen minutes after connecting six repositories to a new Agent Space, you run a first analysis on a shared-model change. It reports no affected consumers. How should you read that?"
+  choices:
+    - { text: "With caution: initial indexing takes roughly one to two hours, so cross-repository results are not yet reliable.", correct: true }
+    - text: "As proof that no other repository uses the shared model."
+      correct: false
+      why: "Dependency knowledge comes from the indexed knowledge graph. If indexing has not finished, an empty result says little."
+    - text: "As expected: consumers only show up when verification testing runs."
+      correct: false
+      why: "Verification testing builds the changed repository. Consumer relationships come from repository indexing, not from builds."
+    - text: "As a gap you close by listing every consumer in the agent instructions."
+      correct: false
+      why: "Instructions set standards and severities. The agent discovers relationships itself by indexing the connected repositories."
+  explain: "Connected repositories are indexed into a knowledge graph of dependencies, API contracts, shared libraries and infrastructure links. Wait for the first indexing pass before trusting cross-repository findings."
+
+- id: code-change-risk-production-reads
+  course: code-change-risk
+  section: prepare
+  concept: production-context
+  type: multi
+  difficulty: 2
+  prompt: "Which of these can the analysis read from the AWS accounts and MCP servers tied to your Agent Space?"
+  choices:
+    - { text: "CloudWatch metrics and alarms", correct: true }
+    - { text: "Resource configuration and the topology linking resources", correct: true }
+    - { text: "Allowlisted tools from custom MCP servers that are classified READ_ONLY", correct: true }
+    - text: "CloudWatch log events"
+      correct: false
+      why: "Log events are explicitly out of scope for the production context of a code change review."
+    - text: "Secrets Manager secret values, to check that credentials still work"
+      correct: false
+      why: "Secret values, Parameter Store values and application data such as S3 objects or DynamoDB items are never read."
+  explain: "Production context is read-only: metrics, alarms, resource configuration and topology, and read-only MCP tools. Logs, secret and parameter values, and application data stay off limits, and nothing is changed."
+  learnMore:
+    - { title: "Reviewing code changes", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/code-change-risk-analysis-reviewing-code-changes.html" }
+
+- id: code-change-risk-severity-in-standards
+  course: code-change-risk
+  section: prepare
+  concept: release-standards
+  type: single
+  difficulty: 3
+  prompt: "You want releases stopped if encryption is removed from payment data, but only a flag when a new service ships without a runbook. How should you express this?"
+  choices:
+    - { text: "Two natural-language agent instructions, each naming the condition, what it applies to and whether it blocks or warns.", correct: true }
+    - text: "One instruction: \"Follow our security and operations best practices.\""
+      correct: false
+      why: "It names no condition and no severity, so the agent cannot tell what should block and what should only warn."
+    - text: "Add both rules to .aws-code-review.yaml with a severity field."
+      correct: false
+      why: "That file only selects the review depth per branch. Standards live in agent instructions on the Agents page."
+    - text: "Make both rules blocking so nothing slips through."
+      correct: false
+      why: "Blocking is for risks you will not accept. Making minor gaps blocking stalls releases and trains people to ignore the result."
+  explain: "Good standards state the condition, its scope, its severity (blocking or warning), the evidence to weigh and any exceptions. Keep blocking for unacceptable risk."
+  learnMore:
+    - { title: "Agent instructions", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-agent-instructions.html" }
+
+- id: code-change-risk-instructions-vs-skills
+  course: code-change-risk
+  section: prepare
+  concept: instructions-and-skills
+  type: flip
+  difficulty: 2
+  prompt: "Agent instructions vs custom skills: how does each shape an analysis?"
+  answer: "Instructions are loaded into every session: your standards and how severe each one is. Skills are reusable, more detailed procedures (for example how you define backward compatibility) that the agent loads only when the skill's description fits the task."
+  explain: "Keep instructions short because they are always present and size-limited; put deeper, reusable review procedures into skills."
+  learnMore:
+    - { title: "Agent instructions", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-agent-instructions.html" }
+
+- id: code-change-risk-egress-control
+  course: code-change-risk
+  section: prepare
+  concept: release-management-environment
+  type: single
+  difficulty: 3
+  prompt: "Your builds only pull public packages, but security policy says all outbound traffic from build sandboxes must pass your own firewall. What fits verification testing?"
+  choices:
+    - { text: "Create a Release Management environment so verification traffic runs through your VPC and its controls.", correct: true }
+    - text: "Nothing: public-only dependencies mean the default environment is enough."
+      correct: false
+      why: "The default allowlist is enough to build, but it does not route through your firewall. The policy requirement is what calls for a VPC-attached environment."
+    - text: "Add a deny statement for internet access to the analysis IAM role."
+      correct: false
+      why: "IAM controls API permissions, not network egress. Outbound traffic is shaped by the network path, which a Release Management environment puts in your VPC."
+    - text: "Turn off Automatic verification testing for every repository."
+      correct: false
+      why: "That throws away functional evidence. A VPC-attached environment meets the policy and keeps the tests."
+  explain: "A Release Management environment (private connection plus runtime role) places the verification environment in your VPC. Traffic then obeys your routes, security groups, NACLs and firewalls, so it can restrict egress as well as reach private resources."
+  learnMore:
+    - { title: "Reviewing code changes", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/code-change-risk-analysis-reviewing-code-changes.html" }
+
+- id: code-change-risk-trigger-filter-group
+  course: code-change-risk
+  section: prepare
+  concept: trigger-filters
+  type: single
+  difficulty: 3
+  prompt: "You want automatic reviews only for pull requests targeting release branches, and only once a PR is marked ready for review. How do you set the trigger filters?"
+  choices:
+    - { text: "One filter group with a release/ target-branch pattern and the ready-for-review trigger event.", correct: true }
+    - text: "Two filter groups: one with the release/ branch pattern, another with the ready-for-review event."
+      correct: false
+      why: "A review runs when any group matches, so the branch group alone would fire on every event. Conditions only combine inside one group."
+    - text: "Leave target branches empty and set only the ready-for-review event."
+      correct: false
+      why: "Target branches are required in every filter group; the event field is the optional one."
+    - text: "Put the branch pattern in .aws-code-review.yaml."
+      correct: false
+      why: "That file picks how deep a review runs, not whether one starts. Trigger filters sit in the repository's advanced settings."
+  explain: "Within a filter group all conditions must match; across groups any match triggers a review. Target branches are mandatory, events optional."
+  learnMore:
+    - { title: "Connecting GitHub", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/connecting-to-cicd-pipelines-connecting-github.html" }
+
+- id: code-change-risk-override-order
+  course: code-change-risk
+  section: run
+  concept: review-depth-config
+  type: single
+  difficulty: 3
+  prompt: "In .aws-code-review.yaml, override 1 sets static-analysis when the target is release/*. Override 2 sets verification-testing when the source is hotfix/** and the target is release/*. A PR goes from hotfix/pay-fix into release/3.1. Which depth applies?"
+  choices:
+    - { text: "static-analysis, because the first override whose conditions all match wins.", correct: true }
+    - text: "verification-testing, because the more specific rule takes priority."
+      correct: false
+      why: "Overrides are not ranked by specificity. They are checked top to bottom and the first full match decides."
+    - text: "verification-testing, because the deepest matching depth always wins."
+      correct: false
+      why: "There is no deepest-wins rule. Put the hotfix rule first if you want it to apply."
+    - text: "The default depth, because two overrides match and cancel out."
+      correct: false
+      why: "The default only applies when no override matches. Here override 1 already matched."
+  explain: "Overrides are tried top to bottom; the earliest one with every condition satisfied decides the depth. Order narrow rules before broad ones."
+  learnMore:
+    - { title: "Reviewing code changes", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/code-change-risk-analysis-reviewing-code-changes.html" }
+
+- id: code-change-risk-scope-uncommitted
+  course: code-change-risk
+  section: run
+  concept: review-scope
+  type: single
+  difficulty: 2
+  prompt: "A developer is halfway through a refactor, nothing committed yet, and wants a production-risk check now. Which scope and route fit?"
+  choices:
+    - { text: "Local work in progress, requested from Kiro or Claude Code.", correct: true }
+    - text: "A branch analysis requested in Ops Agent chat."
+      correct: false
+      why: "A branch analysis needs the code committed and pushed. Uncommitted edits are invisible to it."
+    - text: "A commit SHA analysis."
+      correct: false
+      why: "A SHA only exists after a commit. It suits a fixed, reproducible target, not work in progress."
+    - text: "Open a draft pull request and wait for the automatic review."
+      correct: false
+      why: "That works only after committing and pushing, and it loses the earliest, fastest feedback point."
+  explain: "Local work in progress is the earliest scope: the coding environment passes the uncommitted change to Ops Agent, so risks are caught before the first commit."
+  learnMore:
+    - { title: "Connecting to the Ops Agent MCP server", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/connecting-to-devops-agent-remote-servers-connecting-to-the-devops-agent-mcp-server.html" }
+
+- id: code-change-risk-github-outputs
+  course: code-change-risk
+  section: run
+  concept: pr-outputs
+  type: multi
+  difficulty: 2
+  prompt: "What can an automatic analysis leave on a GitHub pull request?"
+  choices:
+    - { text: "Inline comments on the affected lines, with suggested corrections", correct: true }
+    - { text: "A commit status (aws-devops-agent/code-change-risk-analysis) summing up the result", correct: true }
+    - { text: "A View test report link when verification testing ran", correct: true }
+    - text: "A failed commit status whenever any Warning finding exists"
+      correct: false
+      why: "The status goes red only for a BLOCK recommendation; warnings alone leave it passing."
+    - text: "An automatic revert of the offending commit"
+      correct: false
+      why: "The agent comments and sets a status; it does not change your branch. Developers make the correction."
+  explain: "GitHub output is inline comments, an overall assessment, the code-change-risk-analysis commit status (failed only on BLOCK) and a test report link when verification ran."
+  learnMore:
+    - { title: "Connecting GitHub", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/connecting-to-cicd-pipelines-connecting-github.html" }
+
+- id: code-change-risk-journal-lookup
+  course: code-change-risk
+  section: interpret
+  concept: journal-vs-report
+  type: single
+  difficulty: 2
+  prompt: "A teammate doubts the result and asks whether the agent actually loaded dependency information and which tools it called. Where do you look?"
+  choices:
+    - { text: "The execution journal", correct: true }
+    - text: "The report's risk analysis"
+      correct: false
+      why: "Risk analysis explains why the recommendation came out as it did. The step-by-step trace of tools and phases is in the journal."
+    - text: "The Tests tab"
+      correct: false
+      why: "The Tests tab lists verification tests and their outcomes, not the tools and data sources the agent used."
+    - text: "The changes summary"
+      correct: false
+      why: "The changes summary describes the files modified by the change, not how the evidence was collected."
+  explain: "The journal records phases, tool calls, consulted dependencies and observations with timestamps: how the evidence was gathered. The report states what was found."
+
+- id: code-change-risk-category-vs-severity
+  course: code-change-risk
+  section: interpret
+  concept: severity-and-category
+  type: flip
+  difficulty: 1
+  prompt: "A finding has a category and a severity. What does each one tell you?"
+  answer: "Category says what kind of problem it is (policy violation, dependency risk, access-control issue, test coverage gap). Severity says how urgently to act: Blocking, Warning or Informational."
+  explain: "The two are independent: an access-control issue can be Warning or Blocking. Severity is per finding; the recommended action covers the whole analysis."
+
+- id: code-change-risk-incremental-dismissed
+  course: code-change-risk
+  section: interpret
+  concept: incremental-reanalysis
+  type: single
+  difficulty: 3
+  prompt: "On an open pull request, the team marked one finding as a false positive, then pushed a new commit. What should they expect from the next automatic analysis?"
+  choices:
+    - { text: "It concentrates on what changed, carries forward findings that still apply, and does not re-post the dismissed one.", correct: true }
+    - text: "It starts from scratch and re-posts every earlier finding, including the dismissed one."
+      correct: false
+      why: "Follow-up analyses are incremental, and findings declined as false positive or won't fix are not posted again."
+    - text: "It looks only at the new commit and drops all earlier findings."
+      correct: false
+      why: "Earlier findings that still apply are carried forward, so the new report is an assessment of the whole revision."
+    - text: "Nothing runs until someone requests it in chat."
+      correct: false
+      why: "With auto trigger change review on and matching filters, a push to an open pull request starts another analysis automatically."
+  explain: "Re-analysis on a new commit is incremental: new changes get reviewed, still-valid findings carry over and dismissed ones stay dismissed. Still read it as a fresh assessment."
+
+- id: code-change-risk-guardrails
+  course: code-change-risk
+  section: verification-safety
+  concept: guardrails
+  type: multi
+  difficulty: 2
+  prompt: "Which protections stay active throughout every analysis?"
+  choices:
+    - { text: "Tool calls whose input contains plaintext credential patterns are blocked", correct: true }
+    - { text: "Shell commands that pair sensitive file paths with network operations are blocked", correct: true }
+    - { text: "Phases must run in their set order", correct: true }
+    - text: "Secrets found in AGENTS.md are rotated automatically"
+      correct: false
+      why: "Nothing rotates secrets. The guardrail only blocks tool calls that contain credential patterns; keep secrets out of AGENTS.md entirely."
+    - text: "Every unsafe behavior is covered, so secure configuration is optional"
+      correct: false
+      why: "The guardrails cover many common unsafe behaviors, not all, and may evolve. Least privilege, trusted repos and network controls stay your job."
+  explain: "Four guardrails apply: credential exposure prevention, sensitive-file exfiltration detection, blocking of mutating AWS calls and sequential phase enforcement. They complement, not replace, secure setup."
+
+- id: code-change-risk-verification-stages
+  course: code-change-risk
+  section: verification-safety
+  concept: verification-stages
+  type: order
+  difficulty: 2
+  prompt: "Put the stages of verification testing in order."
+  steps:
+    - "Read the project files to learn how it builds and tests"
+    - "Install the build tools and dependencies"
+    - "Build the application"
+    - "Generate a testing plan"
+    - "Run the tests"
+    - "Add the findings to the report"
+  explain: "The agent first works out the project, then installs and builds; only a successful build leads to a test plan and test run, whose results join the other findings."
+
+- id: code-change-risk-stale-agents-md
+  course: code-change-risk
+  section: verification-safety
+  concept: agents-md
+  type: single
+  difficulty: 3
+  prompt: "Last sprint the team renamed its npm script test:contracts to test:contract. Since then, verification marks otherwise sound changes as unverifiable. What is the most likely cause?"
+  choices:
+    - { text: "AGENTS.md still tells the agent to run the old script name.", correct: true }
+    - text: "The npm registry dropped off the network allowlist."
+      correct: false
+      why: "Public package registries are on the default allowlist, and a network problem would show up at dependency download, not at the test step."
+    - text: "The review depth fell back to static analysis."
+      correct: false
+      why: "With static depth, verification would not run at all; here it runs and cannot complete a test command."
+    - text: "The changes contain a real code defect."
+      correct: false
+      why: "A defect gives a failing test, not an unverifiable one. A missing command points at stale instructions."
+  explain: "AGENTS.md guides which commands verification runs. When scripts or tools change, update it; treat it as maintained configuration."
+
+- id: code-change-risk-custom-agent-automation
+  course: code-change-risk
+  section: integrate
+  concept: request-channels
+  type: single
+  difficulty: 2
+  prompt: "A scheduled job (no pull request involved) must start analyses, track them and pull findings out of the finished reports. What do you use?"
+  choices:
+    - { text: "A custom agent assigned the Release Manager tools", correct: true }
+    - text: "Auto trigger change review"
+      correct: false
+      why: "It only reacts to pull request and merge request events, so a scheduled job would never start it."
+    - text: "The Kiro power"
+      correct: false
+      why: "The Kiro power serves a developer in the IDE. It is not a route for unattended automation."
+    - text: "The Changes page"
+      correct: false
+      why: "The Changes page lists, searches and opens analyses; it does not start them from automation."
+  explain: "Release Manager tools let a custom agent create, list, check and cancel analyses and analyze a finished report, which suits workflows that do not begin with a PR."
+  learnMore:
+    - { title: "Custom agents", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-custom-agents-index.html" }
+
+- id: code-change-risk-required-check
+  course: code-change-risk
+  section: integrate
+  concept: merge-controls
+  type: single
+  difficulty: 2
+  prompt: "Findings are trusted now, and you want unresolved Blocking findings to stop merges into main on GitHub. What do you change?"
+  choices:
+    - { text: "In main's branch protection, require the status check aws-devops-agent/code-change-risk-analysis.", correct: true }
+    - text: "Set a blocking flag in .aws-code-review.yaml on main."
+      correct: false
+      why: "The file only chooses review depth. Merge enforcement comes from your branch protection rules."
+    - text: "Enable Automatic verification testing for the repository."
+      correct: false
+      why: "That adds functional evidence but enforces nothing; without a required check, a BLOCK status is still only advisory."
+    - text: "Nothing: a BLOCK result already prevents the merge."
+      correct: false
+      why: "Out of the box findings are advisory. The status fails on BLOCK, but only branch protection turns that into a merge gate."
+  explain: "The commit status fails only on BLOCK; requiring it turns that into a merge gate. Teams who used the preview's status name must update the rule."
+  learnMore:
+    - { title: "Connecting GitHub", url: "https://docs.aws.amazon.com/devopsagent/latest/userguide/connecting-to-cicd-pipelines-connecting-github.html" }
+
+- id: code-change-risk-decision-steps
+  course: code-change-risk
+  section: release-decision
+  concept: release-decision-process
+  type: order
+  difficulty: 2
+  prompt: "Order the steps of the course's end-to-end release decision."
+  steps:
+    - "Identify the exact candidate revision"
+    - "Confirm the evidence is complete"
+    - "Interpret the recommended action"
+    - "Combine the evidence from all checks"
+    - "Correct and reanalyze the candidate"
+    - "Record dispositions and approve"
+  explain: "You pin the revision first, make sure the evidence is usable before reading it, weigh it together, fix and reanalyze as needed, then record the decision with dispositions and an approver."
+
+- id: code-change-risk-caution-response
+  course: code-change-risk
+  section: release-decision
+  concept: recommended-actions
+  type: single
+  difficulty: 3
+  prompt: "A candidate gets Deploy with Caution with two Warning findings and nothing Blocking. The release manager wants to merge right away. What does the course's process expect first?"
+  choices:
+    - { text: "A documented human evaluation: a disposition for each concern and approval.", correct: true }
+    - text: "Nothing: with no Blocking finding it counts as Standard Deployment."
+      correct: false
+      why: "Deploy with Caution means actionable risks exist. It needs explicit evaluation; it is not a pass in disguise."
+    - text: "Stop and correct both warnings, then reanalyze."
+      correct: false
+      why: "That is the BLOCK path. Warnings may be corrected, accepted or deferred, as long as each gets a recorded disposition."
+    - text: "Grant more access and run the analysis again."
+      correct: false
+      why: "That is the response to Request Permissions, not to a completed analysis that found risks."
+  explain: "Deploy with Caution needs investigation, documented controls or dispositions per concern, and approval before the release moves on."
+
+- id: code-change-risk-incomplete-evidence
+  course: code-change-risk
+  section: release-decision
+  concept: evidence-completeness
+  type: single
+  difficulty: 3
+  prompt: "The report shows no incompatible consumers, but the execution journal shows the dependency-knowledge phase failed to load. How do you treat the dependency evidence?"
+  choices:
+    - { text: "As missing: fix whatever made the phase fail and analyze the same revision again.", correct: true }
+    - text: "As a pass, because the report lists no consumer findings."
+      correct: false
+      why: "No finding after a failed phase is not the same as no finding after a completed one. Missing evidence is never a pass."
+    - text: "As a pass, if verification testing succeeded."
+      correct: false
+      why: "Verification shows the changed repository builds and passes tests. It says nothing about consumers in other repositories."
+    - text: "As a Blocking finding to correct in the code."
+      correct: false
+      why: "Nothing points to a code defect yet. The gap is in evidence collection, so repair that and reanalyze."
+  explain: "Check completeness before reading the recommendation. A failed evidence-collection phase means the question is unanswered: find the cause, fix it and rerun."
+
+- id: code-change-risk-first-repository
+  course: code-change-risk
+  section: course-summary
+  concept: adoption-path
+  type: single
+  difficulty: 2
+  prompt: "Your organization is about to try code change risk analysis for the first time. Which repository is the best place to start?"
+  choices:
+    - { text: "A non-production repo with a well-understood build and no sensitive production data", correct: true }
+    - text: "The most critical production service, where the risk reduction is largest"
+      correct: false
+      why: "Start where mistakes are cheap. Move to critical repositories once standards and finding quality have been validated."
+    - text: "A public open-source repository, so outside contributors get reviews"
+      correct: false
+      why: "Automatic PR analysis is only available for private repositories, so a public repo is a poor pilot for the full workflow."
+    - text: "A repository with no build process, to keep verification out of the picture"
+      correct: false
+      why: "A known, working build lets you later try verification testing too; the pilot should exercise the whole workflow."
+  explain: "The suggested path starts small: a low-risk repo plus its known consumers, a few clear standards and on-demand analyses, before automation and required checks."

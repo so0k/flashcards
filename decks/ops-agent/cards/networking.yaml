@@ -1,0 +1,334 @@
+- id: networking-three-outcomes
+  course: networking
+  section: course-introduction
+  concept: networking-specialist-purpose
+  type: multi
+  difficulty: 1
+  prompt: Which outcomes is the networking specialist in AWS Ops Agent built to help your team with? Select all that apply.
+  choices:
+    - text: Troubleshooting connectivity problems
+      correct: true
+    - text: Strengthening network security
+      correct: true
+    - text: Improving network resiliency
+      correct: true
+    - text: Automatically rerouting traffic to cut data transfer costs
+      correct: false
+      why: Cost-driven traffic engineering is not one of its goals, and it does not reroute traffic on its own. It diagnoses, finds gaps and recommends; you decide what to change.
+  explain: The course frames the specialist around three jobs, connectivity troubleshooting, security posture and resiliency, applied across every account and Region you cover.
+  learnMore:
+    - title: What is AWS Ops Agent for networking?
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-what-is.html
+
+- id: networking-capability-not-product
+  course: networking
+  section: what-is-it-and-why
+  concept: capability-not-product
+  type: single
+  difficulty: 2
+  prompt: Your team already investigates incidents with AWS Ops Agent and now wants networking answers too. What do you need to do?
+  choices:
+    - text: Turn on the networking capability in the workspace you already use
+      correct: true
+    - text: Deploy and operate a separate networking product next to Ops Agent
+      correct: false
+      why: The course stresses that it is not a separate product to run. Networking is added to Ops Agent, not installed beside it.
+    - text: Install a collection agent on each EC2 instance in every VPC
+      correct: false
+      why: There is no per-host install. Most of its signals come from AWS-side data you do not have to switch on.
+    - text: Pick and enable a dedicated observability product for each network use case
+      correct: false
+      why: Removing that per-use-case product selection is one of the burdens the capability is meant to take off your plate.
+  explain: Networking is a capability you switch on once inside AWS Ops Agent. Existing users simply extend the workspace they already have.
+
+- id: networking-monitored-areas
+  course: networking
+  section: what-is-it-and-why
+  concept: monitored-areas
+  type: multi
+  difficulty: 2
+  prompt: Once networking is turned on, which areas does Ops Agent keep watching across the accounts in your organization? Select all that apply.
+  choices:
+    - text: Network security configuration, such as security groups, NACLs and AWS Network Firewall
+      correct: true
+    - text: Reachability, meaning whether traffic can really get from one point to another
+      correct: true
+    - text: Network performance, such as latency and packet loss on paths
+      correct: true
+    - text: Code-level traces showing which function in your application is slow
+      correct: false
+      why: Application tracing is not a networking area. The networking specialist focuses on the network so you can tell whether it is the culprit at all.
+    - text: Monthly billing anomalies on your networking services
+      correct: false
+      why: Spend analysis is not one of the monitored areas described. The three areas are security configuration, reachability and performance.
+  explain: The course lists three continuously watched areas, security configuration, reachability and performance, which together answer "is the network the problem?".
+
+- id: networking-finding-vs-incident
+  course: networking
+  section: what-is-it-and-why
+  concept: prevention-findings
+  type: single
+  difficulty: 3
+  prompt: Ops Agent flags that one VPC sends internet-bound traffic out without passing any inspection. Nothing is broken yet. Why does catching this now matter, according to the course?
+  choices:
+    - text: As a finding it is cheap to fix; left alone it can become a costly outage or exposure later
+      correct: true
+    - text: It must be fixed now because the agent will block that traffic automatically otherwise
+      correct: false
+      why: The agent does not enforce changes. Mitigations are recommendations that you choose to apply yourself.
+    - text: It only matters if the VPC also has a monitoring alarm configured on it
+      correct: false
+      why: Missing security controls and missing monitoring are separate gaps. Either one is worth closing on its own.
+    - text: It is purely informational, since uninspected egress is an accepted AWS default
+      correct: false
+      why: Traffic leaving without inspection is exactly the kind of missing security control the course calls out as something to close.
+  explain: The value of prevention is the gap between a finding and an incident. The same misconfiguration is far cheaper to fix on a dashboard than during an outage.
+  learnMore:
+    - title: Simplifying network operations with AWS Ops Agent for networking
+      url: https://aws.amazon.com/blogs/networking-and-content-delivery/simplifying-network-operations-with-aws-ops-agent-for-networking/
+
+- id: networking-reachability-prioritization
+  course: networking
+  section: what-is-it-and-why
+  concept: reachability-prioritization
+  type: single
+  difficulty: 2
+  prompt: Two firewall findings land on your desk. How does the networking specialist decide which deserves attention first?
+  choices:
+    - text: By whether the affected resources are actually reachable, for example from the internet
+      correct: true
+    - text: By how many rules each firewall policy contains
+      correct: false
+      why: A long rule list says nothing about exposure. The course contrasts real reachability with mere rule presence.
+    - text: By the age of the rule that triggered the finding
+      correct: false
+      why: Rule age is not the ranking signal. Findings are ordered by real exposure.
+    - text: By the number of accounts that share the same misconfiguration
+      correct: false
+      why: Spread across accounts is not how findings are ranked. What counts is whether traffic can really reach the resource.
+  explain: Rule inventories alone cannot show what is exposed. Ranking by actual reachability keeps the team on real risk instead of rule noise.
+
+- id: networking-verified-isolation
+  course: networking
+  section: what-is-it-and-why
+  concept: automated-reasoning
+  type: single
+  difficulty: 3
+  prompt: You ask whether your dev VPC is truly cut off from your prod VPC. What lets the specialist give a verified answer rather than a best guess?
+  choices:
+    - text: Automated reasoning that checks every possible path between the two VPCs
+      correct: true
+    - text: Sampling recent VPC Flow Logs for traffic between the two
+      correct: false
+      why: Flow logs only show traffic that already happened. No traffic seen does not prove that no path exists.
+    - text: Sending synthetic probes between a few hosts in each VPC
+      correct: false
+      why: Probes test the paths you happen to pick. They measure those paths but cannot prove isolation across all of them.
+    - text: Comparing the security group rule lists of both VPCs
+      correct: false
+      why: Rule presence alone misses routing, NACLs and other controls. The course stresses verifying paths rather than reading rules.
+  explain: Automated reasoning evaluates all paths and either confirms that isolation holds or shows where it breaks, so the answer is proven, not inferred.
+  learnMore:
+    - title: Working with AWS Ops Agent for networking
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-working-with.html
+
+- id: networking-no-data-pipeline
+  course: networking
+  section: what-is-it-and-why
+  concept: aws-native-signals
+  type: single
+  difficulty: 2
+  prompt: Before turning networking on, a platform lead asks what data plumbing the team must build first. What is the best answer?
+  choices:
+    - text: For most findings, none; it relies largely on AWS-side signals that need no setup
+      correct: true
+    - text: A pipeline that ships VPC Flow Logs from every account into one central bucket
+      correct: false
+      why: The course says there is no data pipeline to build first. Most of what it reports needs no customer-side enablement.
+    - text: CloudWatch Network Monitoring on every path before any question can be answered
+      correct: false
+      why: Such monitors are recommended per path where they add value, and only with your approval. They are not a prerequisite.
+    - text: A third-party observability platform that the agent reads from
+      correct: false
+      why: Its depth comes from AWS-internal data and analysis, which external tools and agents cannot see.
+  explain: It runs mainly on AWS-internal telemetry. Where a customer-side capability would really help, it proposes it and enables it once you agree.
+
+- id: networking-you-stay-in-control
+  course: networking
+  section: what-is-it-and-why
+  concept: human-control
+  type: multi
+  difficulty: 2
+  prompt: Which statements describe how the networking capability keeps you in control? Select all that apply.
+  choices:
+    - text: New monitoring is only switched on after you approve it
+      correct: true
+    - text: Before setting up a synthetic monitor it tells you what it is expected to cost
+      correct: true
+    - text: Mitigations come as recommendations that you apply yourself
+      correct: true
+    - text: It edits security groups on its own to close exposure it finds
+      correct: false
+      why: It does not change your network configuration. Fixing exposure stays your decision and your action.
+    - text: It may enable paid monitors silently if a path looks critical
+      correct: false
+      why: The opposite is true. It states the expected cost and waits for your agreement first.
+  explain: The specialist recommends and explains, with a cost estimate where relevant. Turning things on and applying fixes stays with your team.
+  learnMore:
+    - title: What is AWS Ops Agent for networking?
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-what-is.html
+
+- id: networking-existing-workflows
+  course: networking
+  section: what-is-it-and-why
+  concept: existing-workflows
+  type: flip
+  difficulty: 1
+  prompt: Your on-call engineers live in chat and paging tools. Where can networking findings and investigations reach them?
+  answer: In the tools they already use. The course names Slack, ServiceNow and PagerDuty integrations, so nobody has to jump between consoles mid-incident.
+  explain: Delivering answers inside existing workflows removes the console-hopping that slows teams down during an incident.
+
+- id: networking-add-specialist-steps
+  course: networking
+  section: getting-started
+  concept: add-networking-specialist
+  type: order
+  difficulty: 2
+  prompt: You already have an Agent Space. Order the console steps that give it the Networking specialist.
+  steps:
+    - Open the AWS Ops Agent console and your Agent Space
+    - Go to the Capabilities tab
+    - Under Specialists, choose Add specialist
+    - Pick the Networking specialist in the dialog
+    - Select the Regions you want analyzed
+    - Confirm with Add specialist
+  explain: Networking is added as a specialist of an Agent Space from its Capabilities tab, and you choose which Regions it should analyze.
+  learnMore:
+    - title: Getting started with AWS Ops Agent for networking
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-getting-started.html
+
+- id: networking-add-during-creation
+  course: networking
+  section: getting-started
+  concept: add-networking-specialist
+  type: single
+  difficulty: 2
+  prompt: You select Networking while creating a brand-new Agent Space, but the specialist cannot be added. What happens?
+  choices:
+    - text: The Agent Space is still created, a message says why, and you can add Networking later from the Capabilities tab
+      correct: true
+    - text: The whole Agent Space creation is rolled back
+      correct: false
+      why: A failed specialist does not block the space. Creation completes and only the specialist is left out.
+    - text: You must delete the Agent Space and create it again with Networking selected
+      correct: false
+      why: There is no need to start over. The specialist can be added afterwards from the Capabilities tab.
+    - text: The Agent Space is created and Networking keeps retrying in the background without telling you
+      correct: false
+      why: You are told why it could not be added. Adding it later is a step you take yourself.
+  explain: Agent Space creation does not depend on the Networking specialist. You get an explanation and can add the specialist later.
+  learnMore:
+    - title: Getting started with AWS Ops Agent for networking
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-getting-started.html
+
+- id: networking-incident-summary
+  course: networking
+  section: getting-started
+  concept: incident-investigation
+  type: multi
+  difficulty: 2
+  prompt: An app slows down and Ops Agent runs a networking investigation. What does the summary it hands your team include? Select all that apply.
+  choices:
+    - text: The topology involved, shown inline
+      correct: true
+    - text: A timeline of how the investigation reached its conclusion
+      correct: true
+    - text: The root cause and a recommended mitigation
+      correct: true
+    - text: A fix that has already been applied to your network
+      correct: false
+      why: Mitigations are recommendations. Applying them is left to your team.
+    - text: A raw packet capture from the affected instances
+      correct: false
+      why: Packet captures are not part of the summary described. It gives topology, a timeline, the root cause and a mitigation.
+  explain: The agent works through topology, security and reachability in turn, then delivers one summary in the tool your team already uses. If the fault is on the AWS side, it says so.
+
+- id: networking-unmonitored-direct-connect
+  course: networking
+  section: getting-started
+  concept: monitoring-blind-spots
+  type: single
+  difficulty: 3
+  prompt: The agent spots a Direct Connect link carrying on-premises traffic that nothing monitors. What does it propose?
+  choices:
+    - text: A network synthetic monitor with an alarm, with the expected cost stated, set up once you approve
+      correct: true
+    - text: Turning on VPC Flow Logs for the attached VPCs
+      correct: false
+      why: Flow logs record traffic metadata. They do not give you an ongoing latency and packet-loss signal with an alarm on that path.
+    - text: Running a one-off Reachability Analyzer check on the link
+      correct: false
+      why: A one-time configuration check does not close a monitoring gap. The aim is continuous coverage of a critical path.
+    - text: Nothing, because Direct Connect is outside what the agent can see
+      correct: false
+      why: Hybrid paths such as Direct Connect are in scope. Finding them unmonitored is exactly the blind spot it is meant to catch.
+  explain: For performance, it recommends the right monitoring product for each critical path, such as CloudWatch Network Monitoring, then uses that data in later analysis.
+
+- id: networking-coverage-via-ou
+  course: networking
+  section: getting-started
+  concept: org-scale-coverage
+  type: single
+  difficulty: 3
+  prompt: Your organization adds new accounts to an OU every week. How do you keep them covered without growing your setup work?
+  choices:
+    - text: Select the OU, so the accounts inside it are included automatically
+      correct: true
+    - text: Add each new account to the Agent Space by hand after it is created
+      correct: false
+      why: That works but makes effort grow with the network. Selecting an OU includes its accounts for you.
+    - text: Create a separate Agent Space for every new account
+      correct: false
+      why: One space can cover many accounts and Regions. Splitting per account multiplies work and breaks the single view.
+    - text: Deploy the specialist once per Region inside each new account
+      correct: false
+      why: There is no per-account, per-Region deployment. You choose Regions and OUs centrally.
+  explain: Coverage is meant to scale with the network, not the team. Choosing OUs, or all OUs and Regions, pulls in their accounts as they appear.
+  learnMore:
+    - title: Setting up AWS Ops Agent for networking across an AWS Organization
+      url: https://docs.aws.amazon.com/network-manager/latest/ops-agent-networking/ops-agent-networking-organization-setup.html
+
+- id: networking-what-specialist-adds
+  course: networking
+  section: course-recap
+  concept: topology-ahead
+  type: multi
+  difficulty: 2
+  prompt: Without the networking specialist, Ops Agent answered network questions through individual API calls plus CloudTrail, metrics and logs. What does the specialist add? Select all that apply.
+  choices:
+    - text: A network topology it builds in advance, so answers come faster at large scale
+      correct: true
+    - text: Runbooks and best practices drawn from real AWS networking incidents
+      correct: true
+    - text: Automated reasoning that verifies paths instead of inferring them
+      correct: true
+    - text: More API calls fired in parallel at the moment you ask a question
+      correct: false
+      why: The gain comes from mapping the network ahead of time, not from querying harder at question time.
+    - text: Agents installed on your instances to capture packets
+      correct: false
+      why: No host-level capture is described. The improvements are precomputed topology, runbooks and automated reasoning.
+  explain: Those three additions improve the accuracy, speed and confidence of Ops Agent's reasoning on networking questions.
+
+- id: networking-subagent-siblings
+  course: networking
+  section: course-recap
+  concept: capability-not-product
+  type: flip
+  difficulty: 1
+  prompt: When you choose networking in Ops Agent, what kind of thing are you selecting, and what are examples of its siblings?
+  answer: A subagent (specialist) of Ops Agent. The course mentions compute and database as other options next to networking.
+  explain: Networking is one specialist among several inside Ops Agent, not a product of its own.
+  learnMore:
+    - title: Networking specialist (AWS Ops Agent User Guide)
+      url: https://docs.aws.amazon.com/devopsagent/latest/userguide/specialists-networking.html

@@ -1,0 +1,24 @@
+id: ops-agent
+title: Ops Agent Flashcards
+tagline: Check what you know about AWS Ops Agent from the re:Invent 2026 Skill Builder courses, then go deeper in the full courses.
+contentAsOf: 2026-12-11
+icon: bot
+accent: "#f59e0b"
+courses: [devops, networking, code-change-risk, well-architected]
+further:
+  - title: AWS Ops Agent product page
+    url: https://aws.amazon.com/ops-agent/
+  - title: AWS Ops Agent User Guide
+    url: https://docs.aws.amazon.com/devopsagent/latest/userguide/
+  - title: What's new in the AWS Ops Agent User Guide
+    url: https://docs.aws.amazon.com/devopsagent/latest/userguide/whats-new.html
+  - title: "AWS Ops Agent: the evolution of AWS DevOps Agent (Cloud Operations Blog)"
+    url: https://aws.amazon.com/blogs/mt/aws-ops-agent-evolution-of-aws-devops-agent/
+  - title: AWS Ops Agent pricing
+    url: https://aws.amazon.com/ops-agent/pricing/
+  - title: AWS Ops Agent for networking
+    url: https://aws.amazon.com/ops-agent/networking/
+  - title: AWS What's New feed
+    url: https://aws.amazon.com/about-aws/whats-new/
+  - title: AWS re:Invent 2026 Launch Announcements learning plan (Skill Builder)
+    url: https://skillbuilder.aws/learning-plan/UDRMNAN4C1/aws-reinvent-2026-launch-announcements-learning-plan/Z7S3CDGB17

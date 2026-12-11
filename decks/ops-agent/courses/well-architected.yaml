@@ -1,0 +1,11 @@
+id: well-architected
+title: Introduction to Well-Architected Optimization in AWS Ops Agent
+url: https://skillbuilder.aws/learn/W5AEZ7KY9V/introduction-to-wellarchitected-optimization-in-aws-ops-agent/96Y88K2FTV
+level: Fundamental
+sections:
+  - { id: introducing-well-architected-optimization, title: "Introducing Well-Architected Optimization" }
+  - { id: building-context, title: "Understanding How Well-Architected Optimization Builds Context" }
+  - { id: exploring-recommendations, title: "Exploring Well-Architected Optimization Recommendations" }
+  - { id: trade-offs-and-decision-support, title: "Understanding Trade-Offs and Decision Support" }
+  - { id: before-and-after-deployment, title: "Improving Workloads Before and After Deployment" }
+  - { id: well-architected-practices, title: "Fitting Well-Architected Optimization into Well-Architected Practices" }

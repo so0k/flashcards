@@ -1,0 +1,12 @@
+id: devops
+title: Getting Started with AWS Ops Agent for DevOps
+url: https://skillbuilder.aws/learn/2BMGKG58ZU/getting-started-with-aws-ops-agent-for-devops/S61EE8J7S9
+level: Fundamental
+sections:
+  - { id: course-introduction, title: "Course introduction" }
+  - { id: overview, title: "AWS Ops Agent overview" }
+  - { id: how-it-works, title: "How AWS Ops Agent works" }
+  - { id: components-and-architecture, title: "Components and architecture" }
+  - { id: integrations-and-observability, title: "Integrations and observability" }
+  - { id: getting-started, title: "Getting started with AWS Ops Agent" }
+  - { id: summary-and-resources, title: "Summary and resources" }

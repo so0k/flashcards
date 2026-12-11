@@ -1,0 +1,9 @@
+id: networking
+title: Introduction to AWS Ops Agent for Networking
+url: https://skillbuilder.aws/learn/Y5Q8483SM7/introduction-to-aws-ops-agent-for-networking/3DMZMUNASN
+level: Fundamental
+sections:
+  - { id: course-introduction, title: "Course introduction" }
+  - { id: what-is-it-and-why, title: "What Is It and Why?" }
+  - { id: getting-started, title: "Getting Started" }
+  - { id: course-recap, title: "Course Recap" }

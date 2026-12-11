@@ -1,0 +1,14 @@
+id: code-change-risk
+title: Introduction to Code Change Risk Analysis in AWS Ops Agent
+url: https://skillbuilder.aws/learn/X4VAXF3SJB/introduction-to-code-change-risk-analysis-in-aws-ops-agent/2N2DBJDJAZ
+level: Intermediate
+sections:
+  - { id: course-introduction, title: "Course introduction" }
+  - { id: introduction, title: "Introduction" }
+  - { id: prepare, title: "Prepare Code Change Risk Analysis" }
+  - { id: run, title: "Run a Code Change Risk Analysis" }
+  - { id: interpret, title: "Interpret the Analysis and Respond to Findings" }
+  - { id: verification-safety, title: "Verification Testing and Review Safety" }
+  - { id: integrate, title: "Integrate Code Change Risk Analysis into Development Workflows" }
+  - { id: release-decision, title: "Make an End-to-End Release Decision" }
+  - { id: course-summary, title: "Course summary" }
