@@ -155,3 +155,16 @@ export async function expectStored(page: Page, n: number, db?: string) {
     .poll(() => storedEvents(page, db), { message: `${n} answers written to IndexedDB` })
     .toBe(n);
 }
+
+/** Answer the current choice card wrongly and accept the prefilled Again. */
+export async function answerWrongly(page: Page) {
+  const card = await currentCard(page);
+  await pickChoices(page, card, false);
+  await page.getByTestId("check").click();
+  await expect(page.getByTestId("result"), `${card.id} graded wrong`).toHaveAttribute(
+    "data-correct",
+    "false",
+  );
+  await page.getByTestId("rate-again").click();
+  return card;
+}

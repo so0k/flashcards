@@ -36,9 +36,11 @@ together with the `vite` override. Ports 9090/8787/5173 are strict; override wit
   (issuer guard + ID-token verify), `auth/session.ts` (our HS256 session token), `player/player.ts`
   (the Durable Object: sessions + events), `routes/` (one file per route group). Endpoints, error
   codes and first-deploy steps: `apps/api/README.md`.
-- `tools/fake-google/`: local OIDC issuer + GIS stub + account picker (alice, bob). Never deployed.
+- `tools/fake-google/`: local OIDC issuer + GIS stub + account picker (alice, bob, carol, dave,
+  erin). Never deployed.
 - `e2e/`: Playwright specs; `e2e/stack.mjs` holds ports and dev values. Projects: desktop-chrome,
-  pixel-7, iphone-15 (chromium).
+  pixel-7, iphone-15 (chromium), cross-device (`sync.spec.ts`, phone + laptop contexts). Every
+  test is listed in `docs/user-stories.md`; keep it in step.
 
 ## Rules
 

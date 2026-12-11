@@ -74,11 +74,19 @@ A concept's mastery is the share of its cards known well (`apps/web/src/lib/fsrs
 | `sync-status`                | header badge; `data-state` = local / syncing / idle / offline / error; text e.g. "Synced", "2 to sync" |
 | `sign-in`                    | container of the GIS button (fake IdP: a `button` inside; opens a popup picker)                        |
 | `signed-in`                  | "Signed in. ..." line (no email or name is shown)                                                      |
-| `sign-out`                   | sign out on this device (local progress stays)                                                         |
-| `sign-out-all`               | sign out everywhere (POST /auth/signout-all)                                                           |
+| `sign-out`                   | sign out on this device: opens `sign-out-choice`                                                       |
+| `sign-out-all`               | sign out everywhere (POST /auth/signout-all): opens `sign-out-choice`                                  |
+| `sign-out-choice`            | "keep this account's progress on this device, or remove it?"                                           |
+| `sign-out-keep`              | sign out, keeping the account's progress on this device                                                |
+| `sign-out-remove`            | sign out and erase the account's progress from this device                                             |
+| `merge-question`             | after sign-in with signed-out progress: "Add this device's progress to your account?"                  |
+| `merge-yes`, `merge-no`      | add it to the account / keep it aside on this device and start from the account's progress             |
 | `delete-synced-data`         | opens the confirm step for DELETE /me                                                                  |
-| `delete-synced-data-confirm` | confirms the deletion                                                                                  |
+| `delete-synced-data-confirm` | confirms the deletion (and signs out)                                                                  |
 
-The session lives in `localStorage["flashcards.session"]` (`SessionResponse`); specs can reuse it
-via `storageState` (sign-in is rate limited to 20/min per IP). Review events live in IndexedDB
-`flashcards-events`, the sync cursor in `flashcards-meta`.
+The session lives in `localStorage["flashcards.session"]` (`SessionResponse`), its owner's `sub`
+in `flashcards.account`, and which account the signed-out log belongs to in `flashcards.device`
+(`{ owner?, declined }`). Review events live in IndexedDB `flashcards-events` (the device log:
+signed out, or signed in as its owner) or `flashcards-events:<sub>` (any other account on this
+device); sync cursors in `flashcards-meta`. Sign-in is rate limited to 20/min per IP; the e2e
+Worker multiplies that by `RATE_LIMIT_SPREAD` (see `docs/user-stories.md`).
