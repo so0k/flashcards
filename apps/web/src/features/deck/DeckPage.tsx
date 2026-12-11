@@ -134,7 +134,7 @@ export function DeckPage() {
                 <Link
                   to={`study/course?course=${course.id}`}
                   data-testid={`run-course-${course.id}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-sky-700 px-3 text-sm font-medium text-white hover:bg-sky-800 dark:bg-sky-600"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-sky-700 px-3 text-sm font-medium text-white hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-700"
                 >
                   <Play aria-hidden className="size-4" /> Course run
                 </Link>

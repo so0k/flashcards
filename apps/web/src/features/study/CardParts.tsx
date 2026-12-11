@@ -47,7 +47,7 @@ export function SkillBuilderLink({ deck, card }: { deck: BundledDeck; card: Card
       target="_blank"
       rel="noopener noreferrer"
       data-testid="skillbuilder-link"
-      className="flex min-h-11 items-center gap-3 rounded-xl bg-amber-100 p-3 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-100 dark:ring-amber-800"
+      className="flex min-h-11 items-center gap-3 rounded-xl bg-amber-100 p-3 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-100 dark:ring-amber-800 dark:hover:bg-amber-900"
     >
       <GraduationCap aria-hidden className="size-6 shrink-0" />
       <span className="flex-1">

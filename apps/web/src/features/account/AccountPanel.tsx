@@ -76,7 +76,8 @@ function GoogleButton({ onError }: { onError: (msg: string) => void }) {
   }, [onError]);
   return (
     <div>
-      <div ref={ref} data-testid="sign-in" className="min-h-11" />
+      {/* GIS renders in an iframe; a light color-scheme keeps Chrome from painting it opaque white on a dark page. */}
+      <div ref={ref} data-testid="sign-in" className="min-h-11 [color-scheme:light]" />
       {missing && (
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Sign-in is unavailable right now (the Google script did not load).
