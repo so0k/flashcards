@@ -1,0 +1,14 @@
+{
+  "name": "fake-google",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local stand-in for Google Identity Services (issuer, JWKS, GIS stub, account picker). Never deployed.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "jose": "catalog:"
+  }
+}

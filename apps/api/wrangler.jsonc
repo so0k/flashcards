@@ -1,0 +1,31 @@
+// flashcards-api: one SQLite Durable Object per Google `sub` (no emails stored). Free plan, workers.dev.
+// Only production values live here. Local/e2e values are passed with `wrangler dev --var K:V`
+// (see playwright.config.ts); ALLOW_FAKE_IDP must never appear here (scripts/predeploy-check.mjs refuses).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flashcards-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Placeholder: replace with your Cloudflare account id before `pnpm --filter api deploy`.
+  "account_id": "0123456789abcdef0123456789abcdef",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "OIDC_ISSUER": "https://accounts.google.com",
+    "OIDC_JWKS_URL": "https://www.googleapis.com/oauth2/v3/certs",
+    "GOOGLE_CLIENT_ID": "917856139103-76e15fs53nlnj03kqvl9nv9c4147188f.apps.googleusercontent.com",
+    // Exact origin of the GitHub Pages SPA (no path, no trailing slash). CORS allows only this.
+    "SPA_ORIGIN": "https://so0k.github.io",
+  },
+  // Workers rate limiting, checked before any Durable Object is touched. Keys: client address
+  // for sign-in, the player's `sub` for authenticated calls.
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "52001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "PLAYER_LIMIT", "namespace_id": "52002", "simple": { "limit": 60, "period": 60 } },
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "PLAYER", "class_name": "Player" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }],
+}
