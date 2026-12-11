@@ -1,13 +1,22 @@
 // Typed client for the Worker API (packages/schema/src/api.ts). Responses are validated.
-import { API_PATHS, MAX_SYNC_EVENTS, SessionResponse, SyncResponse } from "@flashcards/schema";
+import {
+  API_PATHS,
+  ErrorResponse,
+  MAX_SYNC_EVENTS,
+  SessionInfoResponse,
+  SessionResponse,
+  SyncResponse,
+} from "@flashcards/schema";
 import type { ReviewEvent, SyncRequest } from "@flashcards/schema";
 
-/** HTTP error from the API; `status` 401 means the session is gone. */
+/** HTTP error from the API; `status` 401 means the session is gone, `code` says why. */
 export class ApiError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code: string | undefined;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 /** The API could not be reached (offline, DNS, CORS, server down). */
@@ -15,6 +24,8 @@ export class NetworkError extends Error {}
 
 export interface Api {
   authGoogle(credential: string): Promise<SessionResponse>;
+  /** GET /auth/session: whose session this is. */
+  sessionInfo(token: string): Promise<SessionInfoResponse>;
   sync(token: string, body: SyncRequest): Promise<SyncResponse>;
   /** POST /auth/signout: revoke this session. */
   signOut(token: string): Promise<void>;
@@ -48,7 +59,12 @@ export function createApi(baseUrl: string, fetchImpl: typeof fetch = (...a) => f
       throw new NetworkError(error instanceof Error ? error.message : String(error));
     }
     if (!res.ok) {
-      throw new ApiError(res.status, `${init.method ?? "GET"} ${path}: HTTP ${res.status}`);
+      const body = ErrorResponse.safeParse(await res.json().catch(() => undefined));
+      throw new ApiError(
+        res.status,
+        `${init.method ?? "GET"} ${path}: HTTP ${res.status}`,
+        body.success ? body.data.error : undefined,
+      );
     }
     return parse(res.status === 204 ? undefined : await res.json());
   }
@@ -57,6 +73,8 @@ export function createApi(baseUrl: string, fetchImpl: typeof fetch = (...a) => f
       call(API_PATHS.authGoogle, jsonInit(undefined, { credential }), (b) =>
         SessionResponse.parse(b),
       ),
+    sessionInfo: (token) =>
+      call(API_PATHS.session, bearerInit("GET", token), (b) => SessionInfoResponse.parse(b)),
     sync: (token, body) =>
       call(API_PATHS.sync, jsonInit(token, body), (b) => SyncResponse.parse(b)),
     signOut: (token) => call(API_PATHS.signout, bearerInit("POST", token), noContent),

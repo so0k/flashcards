@@ -91,6 +91,7 @@ export function AccountPanel() {
   const status = useSyncStatus();
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [leaving, setLeaving] = useState<"here" | "everywhere">();
   const headingId = useId();
   const attempt = (fn: () => Promise<void>, failure: string) => {
     setError(undefined);
@@ -98,6 +99,17 @@ export function AccountPanel() {
       console.warn(failure, error_);
       setError(failure);
     });
+  };
+  const leave = (keep: boolean) => {
+    const everywhere = leaving === "everywhere";
+    setLeaving(undefined);
+    attempt(
+      () =>
+        everywhere ? syncController.signOutEverywhere({ keep }) : syncController.signOut({ keep }),
+      everywhere
+        ? "Could not reach the sync server to sign out other devices. Try again online."
+        : "Sign-out failed.",
+    );
   };
   const btn =
     "inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700";
@@ -125,7 +137,7 @@ export function AccountPanel() {
             <button
               type="button"
               data-testid="sign-out"
-              onClick={() => attempt(() => syncController.signOut(), "Sign-out failed.")}
+              onClick={() => setLeaving("here")}
               className={btn}
             >
               <LogOut aria-hidden className="size-4" /> Sign out
@@ -133,23 +145,55 @@ export function AccountPanel() {
             <button
               type="button"
               data-testid="sign-out-all"
-              onClick={() =>
-                attempt(
-                  () => syncController.signOutEverywhere(),
-                  "Could not reach the sync server to sign out other devices. Try again online.",
-                )
-              }
+              onClick={() => setLeaving("everywhere")}
               className={btn}
             >
               <MonitorSmartphone aria-hidden className="size-4" /> Sign out everywhere
             </button>
           </div>
+          {leaving && (
+            <div
+              data-testid="sign-out-choice"
+              className="mt-3 rounded-lg border border-slate-300 p-3 text-sm dark:border-slate-700"
+            >
+              <p>
+                {leaving === "everywhere"
+                  ? "Sign out on all your devices. "
+                  : "Sign out on this device. "}
+                Keep this account&apos;s progress on this device, or remove it (for a shared
+                device)?
+                {status.pending > 0 &&
+                  ` ${status.pending} answers have not synced yet; removing them loses them.`}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="sign-out-keep"
+                  onClick={() => leave(true)}
+                  className={btn}
+                >
+                  Keep on this device
+                </button>
+                <button
+                  type="button"
+                  data-testid="sign-out-remove"
+                  onClick={() => leave(false)}
+                  className={btn}
+                >
+                  <Trash2 aria-hidden className="size-4" /> Remove from this device
+                </button>
+                <button type="button" onClick={() => setLeaving(undefined)} className={btn}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
           <div className="mt-3">
             {confirmDelete ? (
               <div className="rounded-lg border border-rose-300 p-3 text-sm dark:border-rose-800">
                 <p>
-                  Delete everything the sync server holds for you (review history and sessions)?
-                  Progress on this device stays.
+                  Delete everything the sync server holds for you (review history and sessions) and
+                  sign out? Progress made on this device stays here as signed-out progress.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -181,10 +225,33 @@ export function AccountPanel() {
               </button>
             )}
           </div>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-            Signing out keeps your progress on this device.
-          </p>
         </>
+      ) : status.askMerge ? (
+        <div data-testid="merge-question" className="mt-2 text-sm">
+          <p className="font-medium">Add this device&apos;s progress to your account?</p>
+          <p className="mt-1 text-slate-700 dark:text-slate-300">
+            This device has progress made while signed out. Add it to the account you signed in
+            with, or keep it aside on this device and start from the account&apos;s progress.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="merge-yes"
+              onClick={() => attempt(() => syncController.answerMerge(true), "Sign-in failed.")}
+              className={btn}
+            >
+              Add it to my account
+            </button>
+            <button
+              type="button"
+              data-testid="merge-no"
+              onClick={() => attempt(() => syncController.answerMerge(false), "Sign-in failed.")}
+              className={btn}
+            >
+              Keep it aside
+            </button>
+          </div>
+        </div>
       ) : (
         <>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">

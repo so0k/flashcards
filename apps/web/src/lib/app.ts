@@ -3,13 +3,18 @@ import { useSyncExternalStore } from "react";
 import { createApi } from "./api.ts";
 import { config } from "./config.ts";
 import { ProgressStore } from "./progress.ts";
-import { readSession, subscribeSession } from "./session.ts";
+import { activeLog, readAccount, readSession, subscribeSession } from "./session.ts";
 import { idbEventStore } from "./store.ts";
 import { createSyncController } from "./sync.ts";
 
-export const progressStore = new ProgressStore(idbEventStore());
+// Open the log of the stored session right away, so another account's progress never flashes.
+const initial = activeLog(readAccount());
+export const progressStore = new ProgressStore(idbEventStore(initial), initial ?? "device");
 export const api = createApi(config.apiUrl);
-export const syncController = createSyncController(api, progressStore);
+export const syncController = createSyncController(api, progressStore, {
+  device: () => idbEventStore(),
+  account: (sub) => idbEventStore(sub),
+});
 
 export const useProgress = () =>
   useSyncExternalStore(progressStore.subscribe, progressStore.getSnapshot);

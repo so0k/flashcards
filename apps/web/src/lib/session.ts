@@ -41,7 +41,67 @@ export function writeSession(session: SessionResponse) {
 
 export function clearSession() {
   storage()?.removeItem(SESSION_STORAGE_KEY);
+  storage()?.removeItem(ACCOUNT_KEY);
   notify();
+}
+
+// Which Google `sub` the stored session belongs to (from GET /auth/session), tied to the token.
+const ACCOUNT_KEY = "flashcards.account";
+const tokenTag = (token: string) => token.slice(-16);
+
+export function writeAccount(session: SessionResponse, sub: string) {
+  storage()?.setItem(ACCOUNT_KEY, JSON.stringify({ sub, tag: tokenTag(session.token) }));
+}
+
+/** The `sub` of the stored session, if this device has learned it for that token. */
+export function readAccount(session: SessionResponse | null = readSession()): string | undefined {
+  try {
+    const raw: unknown = JSON.parse(storage()?.getItem(ACCOUNT_KEY) ?? "null");
+    if (session && raw && typeof raw === "object" && "sub" in raw && "tag" in raw) {
+      return raw.tag === tokenTag(session.token) && typeof raw.sub === "string"
+        ? raw.sub
+        : undefined;
+    }
+  } catch {
+    // unreadable: treat as unknown
+  }
+  return undefined;
+}
+
+/**
+ * Device ownership of the signed-out log: `owner` is the `sub` it was last synced to (none =
+ * local-only progress), `declined` the accounts that chose not to take it in.
+ */
+export interface DeviceLog {
+  owner?: string;
+  declined: Array<string>;
+}
+const DEVICE_KEY = "flashcards.device";
+
+export function readDevice(): DeviceLog {
+  try {
+    const raw: unknown = JSON.parse(storage()?.getItem(DEVICE_KEY) ?? "null");
+    if (raw && typeof raw === "object") {
+      const owner = "owner" in raw && typeof raw.owner === "string" ? raw.owner : undefined;
+      const declined =
+        "declined" in raw && Array.isArray(raw.declined)
+          ? raw.declined.filter((d): d is string => typeof d === "string")
+          : [];
+      return { owner, declined };
+    }
+  } catch {
+    // unreadable: local-only
+  }
+  return { declined: [] };
+}
+
+export function writeDevice(d: DeviceLog) {
+  storage()?.setItem(DEVICE_KEY, JSON.stringify(d));
+}
+
+/** The log in use: the device log when signed out or signed in as its owner, else the account's. */
+export function activeLog(sub: string | undefined, device: DeviceLog = readDevice()) {
+  return sub === undefined || sub === device.owner ? undefined : sub;
 }
 
 export function subscribeSession(fn: () => void) {

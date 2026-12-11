@@ -1,6 +1,6 @@
 // IndexedDB persistence. One database per store: idb-keyval opens a single object store per DB.
 import type { ReviewEvent } from "@flashcards/schema";
-import { createStore, entries, get, set, setMany } from "idb-keyval";
+import { clear, createStore, entries, get, set, setMany } from "idb-keyval";
 
 export interface StoredEvent {
   e: ReviewEvent;
@@ -13,11 +13,21 @@ export interface EventStore {
   put(items: ReadonlyArray<StoredEvent>): Promise<void>;
   getMeta(key: string): Promise<string | undefined>;
   setMeta(key: string, value: string | undefined): Promise<void>;
+  /** Drop every event of this log. */
+  clear(): Promise<void>;
 }
 
-export function idbEventStore(): EventStore {
-  const events = createStore("flashcards-events", "events");
+/**
+ * The signed-out log is `flashcards-events`; an account that is not this device's owner gets its
+ * own `flashcards-events:<sub>` (meta keys prefixed with `<sub>:`), so logs never mix.
+ */
+export function idbEventStore(account?: string): EventStore {
+  const events = createStore(
+    account ? `flashcards-events:${account}` : "flashcards-events",
+    "events",
+  );
   const meta = createStore("flashcards-meta", "meta");
+  const k = (key: string) => (account ? `${account}:${key}` : key);
   return {
     all: async () => (await entries<string, StoredEvent>(events)).map(([, v]) => v),
     put: (items) =>
@@ -25,8 +35,9 @@ export function idbEventStore(): EventStore {
         items.map((i) => [i.e.id, i]),
         events,
       ),
-    getMeta: (key) => get<string>(key, meta),
-    setMeta: (key, value) => set(key, value, meta),
+    getMeta: (key) => get<string>(k(key), meta),
+    setMeta: (key, value) => set(k(key), value, meta),
+    clear: () => clear(events),
   };
 }
 
@@ -44,6 +55,9 @@ export function memoryEventStore(initial: ReadonlyArray<StoredEvent> = []): Even
     getMeta: async (key) => meta.get(key),
     setMeta: async (key, value) => {
       meta.set(key, value);
+    },
+    clear: async () => {
+      events.clear();
     },
   };
 }

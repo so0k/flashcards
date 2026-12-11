@@ -29,8 +29,38 @@ export class ProgressStore {
   private loading: Promise<void> | undefined;
 
   private store: EventStore;
-  constructor(store: EventStore) {
+  /** Which log is loaded: "device" or the account `sub` with its own log. */
+  private key: string;
+  constructor(store: EventStore, key = "device") {
     this.store = store;
+    this.key = key;
+  }
+
+  get logKey() {
+    return this.key;
+  }
+
+  /** Switch to another event log (sign-in/out). The old log stays in IndexedDB untouched. */
+  async use(key: string, store: EventStore): Promise<void> {
+    if (key === this.key) {
+      return this.load();
+    }
+    this.key = key;
+    this.store = store;
+    this.items = new Map();
+    this.loading = undefined;
+    this.publish({ status: "loading" });
+    return this.load();
+  }
+
+  /** Erase the loaded log on this device. */
+  async clear(): Promise<void> {
+    await this.load();
+    this.items = new Map();
+    this.publish();
+    await this.store.clear().catch((error: unknown) => {
+      console.warn("could not clear the event log", error);
+    });
   }
 
   subscribe = (fn: () => void) => {
@@ -40,6 +70,7 @@ export class ProgressStore {
   getSnapshot = () => this.snap;
 
   load(): Promise<void> {
+    const key = this.key;
     this.loading ??= (async () => {
       const scheduler = await getScheduler();
       let persistent = true;
@@ -48,8 +79,13 @@ export class ProgressStore {
         stored = await this.store.all();
       } catch (error) {
         console.warn("IndexedDB unavailable, progress kept in memory only", error);
-        this.store = memoryEventStore();
+        if (key === this.key) {
+          this.store = memoryEventStore();
+        }
         persistent = false;
+      }
+      if (key !== this.key) {
+        return; // switched to another log meanwhile; that load publishes
       }
       for (const s of stored) {
         if (!this.items.has(s.e.id)) {
@@ -114,8 +150,9 @@ export class ProgressStore {
     }
   }
 
-  /** After signing in (maybe as another account): push everything again; the server dedupes by id. */
+  /** Push the whole log again (added to an account, or after the server copy was deleted). */
   async markAllUnsynced(): Promise<void> {
+    await this.load();
     const changed = [...this.items.values()].filter((i) => i.synced);
     for (const i of changed) {
       i.synced = false;
