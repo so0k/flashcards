@@ -1,0 +1,7 @@
+id: basics
+title: Flashcard Basics
+url: https://skillbuilder.aws/
+level: Fundamental
+sections:
+  - { id: introduction, title: "Introduction" }
+  - { id: review, title: "Spaced review" }

@@ -1,0 +1,51 @@
+- id: basics-what-is-a-card
+  course: basics
+  section: introduction
+  concept: flashcard
+  type: flip
+  difficulty: 1
+  prompt: What is a flashcard?
+  answer: A prompt on one side and the answer on the other, used for active recall.
+  explain: Recalling the answer before seeing it strengthens memory more than rereading.
+
+- id: basics-spacing-effect
+  course: basics
+  section: review
+  concept: spacing
+  type: single
+  difficulty: 2
+  prompt: Why does a spaced-repetition scheduler show a card again later instead of right away?
+  choices:
+    - { text: "Reviews just before you would forget give the strongest memory boost.", correct: true }
+    - { text: "To save battery on mobile devices.", correct: false, why: "Scheduling is about memory, not power use." }
+    - { text: "Cards are shown in random order.", correct: false, why: "A scheduler picks the due date from your past answers; it is not random." }
+  explain: Spacing reviews out, timed near the point of forgetting, makes each review count more.
+
+- id: basics-good-cards
+  course: basics
+  section: review
+  concept: card-design
+  type: multi
+  difficulty: 2
+  prompt: Which of these make a good flashcard?
+  choices:
+    - { text: "One idea per card.", correct: true }
+    - { text: "A short, specific prompt.", correct: true }
+    - { text: "A full page of notes on the back.", correct: false, why: "Long backs are hard to recall in one go; split them into several cards." }
+  explain: Small, focused cards are quick to review and easy to grade honestly.
+  learnMore:
+    - { title: "Spaced repetition (Wikipedia)", url: "https://en.wikipedia.org/wiki/Spaced_repetition" }
+
+- id: basics-review-loop
+  course: basics
+  section: review
+  concept: review-loop
+  type: order
+  difficulty: 1
+  prompt: Put the steps of one review in order.
+  steps:
+    - Read the prompt
+    - Recall the answer
+    - Reveal the answer
+    - Rate how well you remembered
+  explain: Recalling before revealing is what makes the review work; the rating feeds the scheduler.

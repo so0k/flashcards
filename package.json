@@ -1,0 +1,31 @@
+{
+  "name": "flashcards",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "ready": "vp check --fix && vp check && vp run -r test && pnpm validate && vp run -r build",
+    "validate": "pnpm --filter @flashcards/schema run validate",
+    "dev": "vp run web#dev",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:summary": "node scripts/e2e-summary.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.2.0",
+    "@playwright/test": "1.58.2",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.24.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.24.0"
+}

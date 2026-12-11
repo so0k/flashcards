@@ -1,0 +1,11 @@
+# Fixture deck: the leading "_" in the folder name keeps it out of the production bundle.
+# It exists so `pnpm validate`, the web build and e2e work without real content.
+id: sample
+title: Sample Deck
+tagline: A tiny fixture deck used by tests and local development.
+contentAsOf: 2026-12-11
+icon: layers
+accent: "#0ea5e9"
+courses: [basics]
+further:
+  - { title: "Content contract", url: "https://github.com/so0k/flashcards/blob/main/docs/content-contract.md" }
