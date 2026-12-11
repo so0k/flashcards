@@ -8,7 +8,9 @@
     "dev": "wrangler dev",
     "test": "vp test",
     "types": "wrangler types --include-runtime false",
-    "deploy": "node scripts/predeploy-check.mjs && wrangler deploy"
+    "predeploy-check": "node scripts/predeploy-check.mjs",
+    "deploy": "node scripts/predeploy-check.mjs && wrangler deploy --config wrangler.deploy.jsonc",
+    "secret:session": "node scripts/predeploy-check.mjs && wrangler secret put SESSION_SECRET --config wrangler.deploy.jsonc"
   },
   "dependencies": {
     "@flashcards/schema": "workspace:*",

@@ -1,12 +1,13 @@
 // flashcards-api: one SQLite Durable Object per Google `sub` (no emails stored). Free plan, workers.dev.
 // Only production values live here. Local/e2e values are passed with `wrangler dev --var K:V`
 // (see playwright.config.ts); ALLOW_FAKE_IDP must never appear here (scripts/predeploy-check.mjs refuses).
+// SESSION_SECRET is a Worker secret (`wrangler secret put`), never a var here.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "flashcards-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  // Placeholder: replace with your Cloudflare account id before `pnpm --filter api deploy`.
+  // Stand-in, never replaced in git: deploys take the real id from CLOUDFLARE_ACCOUNT_ID (README.md).
   "account_id": "0123456789abcdef0123456789abcdef",
   "workers_dev": true,
   "preview_urls": false,

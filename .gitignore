@@ -14,6 +14,7 @@ packages/schema/generated/
 # wrangler / e2e state and reports
 .wrangler
 .dev.vars*
+apps/api/wrangler.deploy.jsonc
 .e2e-state
 e2e/.auth
 test-results

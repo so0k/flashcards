@@ -33,7 +33,9 @@ together with the `vite` override. Ports 9090/8787/5173 are strict; override wit
   feature logic), `lib/` (shared non-UI: `decks.ts` = the validated bundle via `virtual:decks`,
   `config.ts` = build-time env), `components/` (shared UI).
 - `apps/api/src/`: `index.ts` (router), `http.ts` (CORS for exactly `SPA_ORIGIN`, json), `auth/idp.ts`
-  (issuer guard + ID-token verify), `player/player.ts` (the Durable Object), `routes/` (one file per route).
+  (issuer guard + ID-token verify), `auth/session.ts` (our HS256 session token), `player/player.ts`
+  (the Durable Object: sessions + events), `routes/` (one file per route group). Endpoints, error
+  codes and first-deploy steps: `apps/api/README.md`.
 - `tools/fake-google/`: local OIDC issuer + GIS stub + account picker (alice, bob). Never deployed.
 - `e2e/`: Playwright specs; `e2e/stack.mjs` holds ports and dev values. Projects: desktop-chrome,
   pixel-7, iphone-15 (chromium).
