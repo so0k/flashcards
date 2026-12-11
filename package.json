@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "ready": "vp check --fix && vp check && vp run -r test && pnpm validate && vp run -r build",
+    "ready": "vp check --fix && vp check && pnpm validate && vp run -r test && vp run -r build",
     "validate": "pnpm --filter @flashcards/schema run validate",
     "dev": "vp run web#dev",
     "e2e": "node scripts/e2e.mjs",
