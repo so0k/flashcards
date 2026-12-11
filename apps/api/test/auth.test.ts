@@ -92,10 +92,7 @@ describe("sessions", () => {
     const tampered = `${token.slice(0, -4)}AAAA`;
     expect((await call("/auth/session", { token: tampered })).status).toBe(401);
 
-    const other = await mintSession(
-      { SESSION_SECRET: "another-secret-that-is-long-enough-000" },
-      "1",
-    );
+    const other = await mintSession({ SESSION_SECRET: crypto.randomUUID() }, "1");
     const r = await call("/auth/session", { token: other.token });
     expect(r.status).toBe(401);
     expect(await r.json()).toEqual({ error: "invalid_token" });

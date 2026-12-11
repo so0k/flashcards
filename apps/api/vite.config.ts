@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vite-plus";
 
@@ -8,10 +9,10 @@ export default defineConfig({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         // Hermetic: a local .dev.vars must not switch the fake IdP on in tests.
-        // SESSION_SECRET: a test-only value; production sets it with `wrangler secret put`.
+        // A per-run SESSION_SECRET; production sets it with `wrangler secret put`.
         bindings: {
           ALLOW_FAKE_IDP: "",
-          SESSION_SECRET: "test-only-session-secret-0123456789abcdef",
+          SESSION_SECRET: randomBytes(32).toString("hex"),
         },
       },
     }),
