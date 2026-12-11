@@ -111,15 +111,18 @@ export async function swipeCard(page: Page, dx: number, dy: number, touch: boole
 
 /** A real touch scroll (finger moves up by `dy` px from x,y), as a phone user would scroll. */
 export async function touchScroll(page: Page, x: number, y: number, dy: number) {
+  // Raw touch events: Input.synthesizeScrollGesture does nothing in headless Chromium on Linux.
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", {
-    x: Math.round(x),
-    y: Math.round(y),
-    yDistance: -Math.round(dy),
-    gestureSourceType: "touch",
-    preventFling: true,
-    speed: 1200,
-  });
+  const at = (to: number) => [{ x: Math.round(x), y: Math.round(y - to) }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: at((dy * i) / 10),
+    });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await cdp.detach();
 }
 
