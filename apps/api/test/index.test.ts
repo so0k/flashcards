@@ -44,11 +44,13 @@ describe("worker", () => {
 
   it("migrates the Player SQLite schema", async () => {
     const stub = env.PLAYER.getByName("100000000000000000001");
-    expect(await stub.schemaVersion()).toBe(1);
+    expect(await stub.schemaVersion()).toBe(2);
     await runInDurableObject(stub, (_obj, state) => {
       expect(
-        state.storage.sql.exec("SELECT name FROM sqlite_master WHERE name = 'meta'").toArray(),
-      ).toHaveLength(1);
+        state.storage.sql
+          .exec("SELECT name FROM sqlite_master WHERE name IN ('meta', 'sessions', 'events')")
+          .toArray(),
+      ).toHaveLength(3);
     });
   });
 });
