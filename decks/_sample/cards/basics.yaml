@@ -19,7 +19,14 @@
     - { text: "Reviews just before you would forget give the strongest memory boost.", correct: true }
     - { text: "To save battery on mobile devices.", correct: false, why: "Scheduling is about memory, not power use." }
     - { text: "Cards are shown in random order.", correct: false, why: "A scheduler picks the due date from your past answers; it is not random." }
-  explain: Spacing reviews out, timed near the point of forgetting, makes each review count more.
+  explain: >-
+    Spacing reviews out, timed near the point of forgetting, makes each review count more.
+    Each successful recall after a gap makes the memory more stable, so the next gap can be
+    longer. Reviewing too early adds little, because the answer is still fresh and recalling it
+    takes no effort. Reviewing too late means relearning from scratch. A scheduler such as FSRS
+    estimates, card by card, how likely you are to remember right now, and shows the card again
+    when that chance drops to the retention you asked for, usually around 90 percent. This long
+    explanation also lets the end-to-end tests check that the page scrolls on phones.
 
 - id: basics-good-cards
   course: basics

@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 import {
   answerCorrectly,
   currentCard,
+  expectStored,
   pickChoices,
   sample,
   swipeCard,
+  touchScroll,
   watchErrors,
 } from "./helpers.ts";
 
@@ -70,6 +72,67 @@ test("a wrong answer shows the why, the explanation and the Skill Builder link",
   );
 });
 
+test("phones: a long explanation scrolls from the card and the Skill Builder link opens a new tab", async ({
+  page,
+  context,
+  hasTouch,
+}) => {
+  test.skip(!hasTouch, "touch scrolling is a phone story (pixel-7, iphone-15)");
+  await context.route(`${course.url}**`, (r) =>
+    r.fulfill({ contentType: "text/html", body: "<title>Skill Builder</title>" }),
+  );
+  await page.goto("./sample/study/due");
+  await page.getByTestId("reveal").click();
+  await page.getByTestId("rate-good").click();
+  const card = await currentCard(page);
+  await pickChoices(page, card, false);
+  await page.getByTestId("check").click();
+  await expect(page.getByTestId("result"), "graded wrong").toHaveAttribute("data-correct", "false");
+
+  const link = page.getByTestId("skillbuilder-link");
+  const bar = page.getByTestId("action-bar");
+  // How far the link's bottom sits below the top of the fixed rating bar.
+  const hidden = async () => {
+    const l = (await link.boundingBox())!;
+    return l.y + l.height - (await bar.boundingBox())!.y;
+  };
+  expect(
+    await hidden(),
+    "the long explanation pushes the link below the rating bar",
+  ).toBeGreaterThan(0);
+
+  const box = (await page.getByTestId("card").boundingBox())!;
+  const start = await page.evaluate(() => scrollY);
+  await touchScroll(page, box.x + box.width / 2, Math.max(box.y + 40, 120), 200);
+  await expect
+    .poll(() => page.evaluate(() => scrollY), {
+      message: "a vertical swipe that starts on the revealed card scrolls the page",
+    })
+    .toBeGreaterThan(start);
+  const viewport = page.viewportSize()!;
+  for (let i = 0; i < 10 && (await hidden()) > 0; i++) {
+    await touchScroll(page, viewport.width / 2, viewport.height / 3, 200);
+  }
+  expect(
+    await hidden(),
+    "scrolled the Skill Builder link above the rating bar",
+  ).toBeLessThanOrEqual(0);
+
+  await expect(link, "links to the course page").toHaveAttribute("href", course.url);
+  await expect(link, "opens in a new tab").toHaveAttribute("target", "_blank");
+  const studyUrl = page.url();
+  const popup = page.waitForEvent("popup");
+  await link.click();
+  const tab = await popup;
+  await expect(tab, "the new tab shows the course").toHaveURL(course.url);
+  await tab.close();
+  expect(page.url(), "the study session stays open").toBe(studyUrl);
+  await expect(page.getByTestId("card"), "same card still shown").toHaveAttribute(
+    "data-revealed",
+    "true",
+  );
+});
+
 test("flip card: Space reveals, ArrowRight rates Good, swipe left rates Again", async ({
   page,
   hasTouch,
@@ -96,6 +159,7 @@ test("progress persists after a reload", async ({ page }) => {
   await page.goto("./sample/study/due");
   await answerCorrectly(page);
   await answerCorrectly(page);
+  await expectStored(page, 2);
   await page.goto("./");
   await page.reload();
   await expect(page.getByTestId("due-count-sample"), "two cards no longer due").toHaveText(
@@ -128,6 +192,7 @@ test("local-only mode works with the API down, even with a stale session", async
   );
   await answerCorrectly(page);
   await answerCorrectly(page);
+  await expectStored(page, 2);
   await page.reload();
   await page.goto("./");
   await expect(page.getByTestId("due-count-sample"), "answers kept locally").toHaveText(

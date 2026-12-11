@@ -166,14 +166,16 @@ export function CardView({
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], reduce ? [0, 0] : [-8, 8]);
+  // Horizontal swipes only (Easy stays on the button and keyboard): vertical moves scroll the page.
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const { x: dx, y: dy } = info.offset;
-    if (dx > SWIPE && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) <= Math.abs(dy)) {
+      return;
+    }
+    if (dx > SWIPE) {
       rate(3);
-    } else if (dx < -SWIPE && Math.abs(dx) > Math.abs(dy)) {
+    } else if (dx < -SWIPE) {
       rate(1);
-    } else if (dy < -SWIPE) {
-      rate(4);
     }
   };
   const canSwipe = revealed && !exam;
@@ -202,12 +204,12 @@ export function CardView({
         data-testid="card"
         data-type={card.type}
         data-revealed={revealed}
-        drag={canSwipe}
+        drag={canSwipe ? "x" : false}
         dragSnapToOrigin
         dragElastic={0.5}
         dragMomentum={false}
         onDragEnd={onDragEnd}
-        style={{ x, rotate }}
+        style={{ x, rotate, touchAction: "pan-y" }}
         className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${canSwipe ? "cursor-grab" : ""}`}
       >
         <CardSource deck={deck} card={card} />
@@ -268,7 +270,10 @@ export function CardView({
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+      <div
+        data-testid="action-bar"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95"
+      >
         <div className="mx-auto max-w-xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {!revealed ? (
             card.type === "flip" ? (
@@ -300,7 +305,7 @@ export function CardView({
                 {suggested
                   ? `Prefilled from your answer: ${RATINGS[suggested - 1].label}. Adjust if you like.`
                   : "How well did you know it?"}{" "}
-                Swipe right Good, left Again, up Easy, or press 1-4.
+                Swipe right Good, left Again, or press 1-4.
               </p>
               <div role="group" aria-label="Rate this card" className="grid grid-cols-4 gap-2">
                 {RATINGS.map((r) => (

@@ -41,6 +41,7 @@ Study URLs: `./<deck>/study/due`, `./<deck>/study/brush-up`, `./<deck>/study/exa
 | `correct-order`                                     | the correct order list after a wrong order answer                                                   |
 | `explanation`                                       | the card's `explain` text                                                                           |
 | `skillbuilder-link`                                 | "Learn this in Skill Builder" (shown on wrong answers and revealed flip cards; also in exam review) |
+| `action-bar`                                        | the fixed bottom bar (Show answer / Check / ratings)                                                |
 | `rate-again`, `rate-hard`, `rate-good`, `rate-easy` | FSRS rating buttons; the prefilled one has `data-suggested="true"`                                  |
 | `session-summary`                                   | end-of-session summary                                                                              |
 | `summary-score`                                     | "x of y right (z%)"                                                                                 |
@@ -49,15 +50,22 @@ Study URLs: `./<deck>/study/due`, `./<deck>/study/brush-up`, `./<deck>/study/exa
 
 Keyboard: Space flips (when focus is not on a control), 1-4 rate, ArrowLeft = Again,
 ArrowRight = Good, ArrowUp = Easy, Enter on the focused (prefilled) rating accepts it.
-Swipes on `card` after the reveal: right = Good, left = Again, up = Easy (threshold 100 px).
+Swipes on `card` after the reveal are horizontal only: right = Good, left = Again (threshold
+100 px). Easy has no swipe (button or keyboard only); vertical moves scroll the page
+(`touch-action: pan-y`).
 
 ## Progress
 
 | id                          | element                              |
 | --------------------------- | ------------------------------------ |
 | `progress-know-well-<deck>` | concepts known well                  |
+| `progress-learning-<deck>`  | concepts still being learned         |
 | `progress-brush-up-<deck>`  | concepts to brush up                 |
 | `rehearsal-list`            | session history, one `listitem` each |
+
+A card is known well in FSRS Review state with stability >= 7 days and a last rating >= Good; it
+needs a brush up after an Again in its last two reviews or when retrievability is below 0.7.
+A concept's mastery is the share of its cards known well (`apps/web/src/lib/fsrs.ts`).
 
 ## Account and sync
 

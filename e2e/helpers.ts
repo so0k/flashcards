@@ -108,3 +108,50 @@ export async function swipeCard(page: Page, dx: number, dy: number, touch: boole
   }
   await page.mouse.up();
 }
+
+/** A real touch scroll (finger moves up by `dy` px from x,y), as a phone user would scroll. */
+export async function touchScroll(page: Page, x: number, y: number, dy: number) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.synthesizeScrollGesture", {
+    x: Math.round(x),
+    y: Math.round(y),
+    yDistance: -Math.round(dy),
+    gestureSourceType: "touch",
+    preventFling: true,
+    speed: 1200,
+  });
+  await cdp.detach();
+}
+
+/** Review events written to an IndexedDB event log (the signed-out log by default). */
+export function storedEvents(page: Page, db = "flashcards-events"): Promise<number> {
+  return page.evaluate(
+    (name) =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open(name);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const conn = open.result;
+          if (!conn.objectStoreNames.contains("events")) {
+            conn.close();
+            resolve(0);
+            return;
+          }
+          const count = conn.transaction("events").objectStore("events").count();
+          count.onsuccess = () => {
+            conn.close();
+            resolve(count.result);
+          };
+          count.onerror = () => reject(count.error);
+        };
+      }),
+    db,
+  );
+}
+
+/** Wait until `n` answers are in IndexedDB: the write follows the UI update, so a reload may race it. */
+export async function expectStored(page: Page, n: number, db?: string) {
+  await expect
+    .poll(() => storedEvents(page, db), { message: `${n} answers written to IndexedDB` })
+    .toBe(n);
+}
