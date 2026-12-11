@@ -1,0 +1,31 @@
+{
+  "project": {
+    "projectId": "my-flashcards-123456",
+    "projectNumber": "000000000000",
+    "name": "Flashcards",
+    "orgId": null,
+    "folderId": null
+  },
+  "enabledApis": [],
+  "oauth": {
+    "appName": "Flashcards",
+    "audience": "External",
+    "publishingStatus": "Testing",
+    "supportEmail": "you@example.com",
+    "developerContactEmails": ["you@example.com"],
+    "homePage": "https://example.github.io/flashcards/",
+    "authorizedDomains": ["example.github.io"],
+    "testUsers": ["tester@example.com"],
+    "client": {
+      "name": "flashcards-web",
+      "type": "Web application",
+      "clientId": "000000000000-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com",
+      "javascriptOrigins": [
+        "https://example.github.io",
+        "http://localhost",
+        "http://localhost:5173"
+      ],
+      "redirectUris": []
+    }
+  }
+}

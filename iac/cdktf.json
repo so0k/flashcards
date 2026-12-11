@@ -1,0 +1,9 @@
+{
+  "language": "typescript",
+  "app": "npx tsx main.ts",
+  "projectId": "flashcards-iac",
+  "sendCrashReports": "false",
+  "terraformProviders": [],
+  "terraformModules": [],
+  "context": {}
+}

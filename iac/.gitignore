@@ -1,0 +1,24 @@
+# Personal / real values: never commit
+config.local.json
+client_secret*.json
+*credentials*.json
+*.json.key
+
+# cdktn / terraform output and state
+cdktf.out/
+cdktn.out/
+cdktf.log
+.gen/
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.*.tfstate*
+*.tfplan
+crash.log
+
+# node
+node_modules/
+*.js
+*.d.ts
+tsconfig.tsbuildinfo
