@@ -6,6 +6,7 @@ import { mintSession } from "../auth/session.ts";
 import type { Env } from "../env.ts";
 import { clientIp, fail, json, noContent, readJson } from "../http.ts";
 import type { Cors } from "../http.ts";
+import { limitKey } from "../limits.ts";
 import { tag } from "../log.ts";
 import { authenticate, revoked } from "./authed.ts";
 
@@ -26,7 +27,9 @@ function credentialRejected(error: unknown): boolean {
 
 /** POST /auth/google { credential } -> SessionResponse. Rate limited by client address. */
 export async function authGoogle(req: Request, env: Env, cors: Cors): Promise<Response> {
-  const { success } = await env.AUTH_LIMIT.limit({ key: `ip:${clientIp(req)}` });
+  const { success } = await env.AUTH_LIMIT.limit({
+    key: limitKey(env, new URL(req.url), `ip:${clientIp(req)}`),
+  });
   if (!success) {
     return fail(429, "rate_limited", cors);
   }

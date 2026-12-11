@@ -4,6 +4,7 @@ import { bearer, verifySession } from "../auth/session.ts";
 import type { Session } from "../auth/session.ts";
 import type { Env } from "../env.ts";
 import { fail } from "../http.ts";
+import { limitKey } from "../limits.ts";
 import type { Cors } from "../http.ts";
 
 export async function authenticate(
@@ -19,7 +20,9 @@ export async function authenticate(
   if (!session) {
     return { ok: false, response: fail(401, "invalid_token", cors) };
   }
-  const { success } = await env.PLAYER_LIMIT.limit({ key: `p:${session.sub}` });
+  const { success } = await env.PLAYER_LIMIT.limit({
+    key: limitKey(env, new URL(req.url), `p:${session.sub}`),
+  });
   if (!success) {
     return { ok: false, response: fail(429, "rate_limited", cors) };
   }

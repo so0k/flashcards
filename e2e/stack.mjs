@@ -23,6 +23,8 @@ export const API_VARS = {
   GOOGLE_CLIENT_ID: CLIENT_ID,
   SPA_ORIGIN,
   ALLOW_FAKE_IDP: "1",
+  // The suite signs in more than 20 times a minute from one address: 5x the rate limits here only.
+  RATE_LIMIT_SPREAD: "5",
   // Dev-only session signing key. Production uses `wrangler secret put SESSION_SECRET`.
   SESSION_SECRET: "e2e-only-session-secret-not-for-production",
 };

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { API_URL, CLIENT_ID, IDP_URL, SPA_ORIGIN } from "./stack.mjs";
 
-const ALICE = "100000000000000000001";
+// A fresh player per run and project: picker accounts belong to the UI specs.
+const PLAYER = `2${String(Date.now())}${String(Math.floor(Math.random() * 1e6))}`;
 
 // API-level round trip against the real local stack: fake Google ID token -> session -> sync.
 test("sign in with a fake Google token, sync, sign out", async ({ request }) => {
   const issued = await request.post(`${IDP_URL}/issue`, {
-    data: { sub: ALICE, aud: CLIENT_ID },
+    data: { sub: PLAYER, aud: CLIENT_ID },
   });
   expect(issued.ok(), "fake IdP issues an ID token").toBe(true);
   const { credential } = await issued.json();

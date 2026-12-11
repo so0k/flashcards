@@ -10,6 +10,9 @@ const ISSUER = process.env.FAKE_IDP_ISSUER ?? `http://localhost:${PORT}`;
 export const ACCOUNTS = [
   { sub: "100000000000000000001", email: "alice@example.test", name: "Alice Example" },
   { sub: "100000000000000000002", email: "bob@example.test", name: "Bob Example" },
+  { sub: "100000000000000000003", email: "carol@example.test", name: "Carol Example" },
+  { sub: "100000000000000000004", email: "dave@example.test", name: "Dave Example" },
+  { sub: "100000000000000000005", email: "erin@example.test", name: "Erin Example" },
 ];
 
 const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -121,7 +124,10 @@ http
         body += c;
       }
       const { sub, aud, nonce } = JSON.parse(body || "{}");
-      const account = ACCOUNTS.find((a) => a.sub === sub);
+      // Picker accounts, or any other numeric sub for API-level tests that need a fresh player.
+      const account =
+        ACCOUNTS.find((a) => a.sub === sub) ??
+        (/^\d{1,40}$/.test(String(sub)) ? { sub, email: `${sub}@example.test`, name: sub } : null);
       if (!account || !aud) {
         return send(res, 400, "application/json", '{"error":"bad_request"}');
       }

@@ -36,6 +36,10 @@ pnpm --filter api test   # Worker + Durable Object in workerd, local test JWKS, 
 pnpm e2e                 # full local stack; SESSION_SECRET comes from e2e/stack.mjs (dev only)
 ```
 
+`e2e/stack.mjs` also passes `RATE_LIMIT_SPREAD=5`: with `ALLOW_FAKE_IDP=1` on loopback it spreads
+each rate-limit key over 5 buckets (`src/limits.ts`), so the suite can sign in more than 20 times a
+minute. Deployed Workers ignore it, and `scripts/predeploy-check.mjs` refuses it in `wrangler.jsonc`.
+
 ## First deploy
 
 Nothing in git carries the account id or secrets. `wrangler.jsonc` keeps the stand-in

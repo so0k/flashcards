@@ -11,6 +11,8 @@ declare global {
       SPA_ORIGIN: string;
       /** Local dev/e2e only ("1"), passed with `wrangler dev --var`. Never deployed. */
       ALLOW_FAKE_IDP?: string;
+      /** Local e2e only: spread rate-limit keys over N buckets (src/limits.ts). Never deployed. */
+      RATE_LIMIT_SPREAD?: string;
       /** HS256 key for session tokens (>= 32 chars). `wrangler secret put SESSION_SECRET`; e2e passes a dev value with --var. */
       SESSION_SECRET?: string;
       AUTH_LIMIT: RateLimit;

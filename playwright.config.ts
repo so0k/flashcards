@@ -12,6 +12,7 @@ import {
 
 // Run with `pnpm e2e` (it builds the SPA in e2e mode and wipes state first). This file is
 // evaluated by the runner and by every worker: keep it free of side effects.
+const SYNC = /sync\.spec\.ts/;
 const varFlags = Object.entries(API_VARS)
   .map(([k, v]) => `--var ${k}:${v}`)
   .join(" ");
@@ -34,11 +35,16 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   projects: [
-    // Add { name: "setup", testMatch: /.*\.setup\.ts/ } + dependencies once sign-in lands.
-    { name: "desktop-chrome", use: { ...devices["Desktop Chrome"] } },
-    { name: "pixel-7", use: { ...devices["Pixel 7"] } },
+    { name: "desktop-chrome", use: { ...devices["Desktop Chrome"] }, testIgnore: SYNC },
+    { name: "pixel-7", use: { ...devices["Pixel 7"] }, testIgnore: SYNC },
     // iPhone viewport/UA on chromium: only the chromium build is installed locally and in CI.
-    { name: "iphone-15", use: { ...devices["iPhone 15"], browserName: "chromium" } },
+    {
+      name: "iphone-15",
+      use: { ...devices["iPhone 15"], browserName: "chromium" },
+      testIgnore: SYNC,
+    },
+    // Cross-device stories: one run, each test opens its own phone (Pixel 7) and laptop contexts.
+    { name: "cross-device", use: { ...devices["Desktop Chrome"] }, testMatch: SYNC },
   ],
   webServer: [
     {

@@ -11,6 +11,9 @@ const problems = [];
 if (cfg.includes("ALLOW_FAKE_IDP")) {
   problems.push("wrangler.jsonc mentions ALLOW_FAKE_IDP");
 }
+if (cfg.includes("RATE_LIMIT_SPREAD")) {
+  problems.push("wrangler.jsonc mentions RATE_LIMIT_SPREAD (local e2e only)");
+}
 if (cfg.includes("SESSION_SECRET")) {
   problems.push("wrangler.jsonc mentions SESSION_SECRET (use `wrangler secret put`)");
 }
