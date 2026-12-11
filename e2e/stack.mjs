@@ -23,6 +23,8 @@ export const API_VARS = {
   GOOGLE_CLIENT_ID: CLIENT_ID,
   SPA_ORIGIN,
   ALLOW_FAKE_IDP: "1",
+  // Dev-only session signing key. Production uses `wrangler secret put SESSION_SECRET`.
+  SESSION_SECRET: "e2e-only-session-secret-not-for-production",
 };
 
 /** Overrides apps/web/.env.e2e (process env wins over .env files in Vite). */
