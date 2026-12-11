@@ -1,0 +1,36 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../packages/schema/src/validate.ts --quiet && vp dev",
+    "build": "node ../../packages/schema/src/validate.ts --quiet && vp build && node scripts/postbuild.mjs dist",
+    "build:e2e": "node ../../packages/schema/src/validate.ts --quiet && vp build --mode e2e --outDir dist-e2e && node scripts/postbuild.mjs dist-e2e --allow-local",
+    "preview": "vp preview",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@flashcards/schema": "workspace:*",
+    "idb-keyval": "catalog:",
+    "lucide-react": "catalog:",
+    "motion": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:",
+    "tailwindcss": "catalog:",
+    "ts-fsrs": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
