@@ -5,10 +5,19 @@ export const API_PATHS = {
   health: "/health",
   /** POST { credential } (Google ID token) -> SessionResponse */
   authGoogle: "/auth/google",
-  /** DELETE with Bearer -> 204; revokes the session in the player's Durable Object. */
+  /**
+   * GET with Bearer -> SessionInfoResponse (who am I, expiry).
+   * DELETE with Bearer -> 204; revokes this session (same as POST signout).
+   */
   session: "/auth/session",
+  /** POST with Bearer -> 204; revokes this session in the player's Durable Object. */
+  signout: "/auth/signout",
+  /** POST with Bearer -> 204; revokes every session of this player (all devices). */
+  signoutAll: "/auth/signout-all",
   /** POST SyncRequest with Bearer -> SyncResponse */
   sync: "/sync",
+  /** DELETE with Bearer -> 204; erases all of the player's server data (events and sessions). */
+  me: "/me",
 } as const;
 
 export const Rating = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
@@ -57,6 +66,13 @@ export const SessionResponse = z.strictObject({
   expiresAt: z.iso.datetime({ offset: true }),
 });
 export type SessionResponse = z.infer<typeof SessionResponse>;
+
+/** GET /auth/session: the signed-in player's Google `sub` and when this session expires. */
+export const SessionInfoResponse = z.strictObject({
+  sub: z.string().min(1),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type SessionInfoResponse = z.infer<typeof SessionInfoResponse>;
 
 export const SESSION_STORAGE_KEY = "flashcards.session";
 
