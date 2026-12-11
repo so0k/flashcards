@@ -1,0 +1,76 @@
+# Test ids (apps/web)
+
+Stable `data-testid` hooks for e2e specs. Prefer `getByRole` where a role and name are clear; use
+these for the study flow and state that has no good accessible name. Indices are 0-based and follow
+the on-screen order (choices and order steps are shuffled per session).
+
+## Home and deck
+
+| id                    | element                                                                  |
+| --------------------- | ------------------------------------------------------------------------ |
+| `deck-list`           | the list of deck tiles on home                                           |
+| `deck-tile-<deck>`    | a deck tile (link to the deck page)                                      |
+| `due-count-<deck>`    | the due-today count on a tile (text is the number; absent while loading) |
+| `mode-due`            | deck page: start "Due today"                                             |
+| `mode-brush-up`       | deck page: start "Brush up"                                              |
+| `mode-exam`           | deck page: start "Exam drill"                                            |
+| `course-<course>`     | deck page: a course block                                                |
+| `run-course-<course>` | deck page: start "Course run" for that course                            |
+
+Study URLs: `./<deck>/study/due`, `./<deck>/study/brush-up`, `./<deck>/study/exam`,
+`./<deck>/study/course?course=<course>`.
+
+## Study session
+
+| id                                                  | element                                                                                             |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `session-position`                                  | "n / total" (total grows by one when an Again card is requeued)                                     |
+| `exam-timer`                                        | exam countdown                                                                                      |
+| `session-empty`                                     | shown when nothing is due                                                                           |
+| `card`                                              | the card; `data-type` = flip/single/multi/order, `data-revealed` = true/false; swipe target         |
+| `card-source`                                       | course / section line on every card (links to the course page)                                      |
+| `card-prompt`                                       | prompt of single/multi/order cards                                                                  |
+| `card-answer`                                       | back face of a flip card                                                                            |
+| `choice-N`                                          | choice button N (`role` radio/checkbox, `aria-checked`; after Check `data-correct`)                 |
+| `why-N`                                             | the `why` under a chosen wrong choice N                                                             |
+| `order-item-N`, `move-up-N`, `move-down-N`          | order card step N and its keyboard/touch fallback buttons                                           |
+| `reveal`                                            | "Show answer" (flip cards)                                                                          |
+| `check`                                             | "Check" (single/multi/order; "Submit" in exam drill)                                                |
+| `result`                                            | "Correct" / "Not quite" after Check; `data-correct` = true/false                                    |
+| `result-live`                                       | the aria-live status region with the result text                                                    |
+| `correct-order`                                     | the correct order list after a wrong order answer                                                   |
+| `explanation`                                       | the card's `explain` text                                                                           |
+| `skillbuilder-link`                                 | "Learn this in Skill Builder" (shown on wrong answers and revealed flip cards; also in exam review) |
+| `rate-again`, `rate-hard`, `rate-good`, `rate-easy` | FSRS rating buttons; the prefilled one has `data-suggested="true"`                                  |
+| `session-summary`                                   | end-of-session summary                                                                              |
+| `summary-score`                                     | "x of y right (z%)"                                                                                 |
+| `brush-up-list`                                     | concepts to brush up, with course-section links                                                     |
+| `exam-review`                                       | exam drill: per-question review with explanations                                                   |
+
+Keyboard: Space flips (when focus is not on a control), 1-4 rate, ArrowLeft = Again,
+ArrowRight = Good, ArrowUp = Easy, Enter on the focused (prefilled) rating accepts it.
+Swipes on `card` after the reveal: right = Good, left = Again, up = Easy (threshold 100 px).
+
+## Progress
+
+| id                          | element                              |
+| --------------------------- | ------------------------------------ |
+| `progress-know-well-<deck>` | concepts known well                  |
+| `progress-brush-up-<deck>`  | concepts to brush up                 |
+| `rehearsal-list`            | session history, one `listitem` each |
+
+## Account and sync
+
+| id                           | element                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `sync-status`                | header badge; `data-state` = local / syncing / idle / offline / error; text e.g. "Synced", "2 to sync" |
+| `sign-in`                    | container of the GIS button (fake IdP: a `button` inside; opens a popup picker)                        |
+| `signed-in`                  | "Signed in. ..." line (no email or name is shown)                                                      |
+| `sign-out`                   | sign out on this device (local progress stays)                                                         |
+| `sign-out-all`               | sign out everywhere (POST /auth/signout-all)                                                           |
+| `delete-synced-data`         | opens the confirm step for DELETE /me                                                                  |
+| `delete-synced-data-confirm` | confirms the deletion                                                                                  |
+
+The session lives in `localStorage["flashcards.session"]` (`SessionResponse`); specs can reuse it
+via `storageState` (sign-in is rate limited to 20/min per IP). Review events live in IndexedDB
+`flashcards-events`, the sync cursor in `flashcards-meta`.
