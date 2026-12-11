@@ -68,10 +68,8 @@ export function readAccount(session: SessionResponse | null = readSession()): st
   return undefined;
 }
 
-/**
- * Device ownership of the signed-out log: `owner` is the `sub` it was last synced to (none =
- * local-only progress), `declined` the accounts that chose not to take it in.
- */
+/** Device ownership of the signed-out log: `owner` is the `sub` it was last synced to (none =
+ *  local-only progress), `declined` the accounts that chose not to take it in. */
 export interface DeviceLog {
   owner?: string;
   declined: Array<string>;

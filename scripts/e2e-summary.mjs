@@ -1,7 +1,6 @@
-// `pnpm e2e:summary`: prints each failing Playwright test with its error and the paths an agent
-// should open next (error-context.md = ARIA snapshot, screenshot, trace.zip), plus console
-// errors, page errors and HTTP >= 400 responses pulled from the trace.
-// Usage: node scripts/e2e-summary.mjs [test-results/results.json]
+// `pnpm e2e:summary [results.json]`: each failing Playwright test with its error, the files to
+// open next (error-context.md = ARIA snapshot, screenshot, trace.zip), and the console errors,
+// page errors and HTTP >= 400 responses pulled from the trace.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";

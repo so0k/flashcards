@@ -143,10 +143,8 @@ export class Player extends DurableObject<Env> {
     return { ok: true, value: null };
   }
 
-  /**
-   * Stores `events` idempotently by id, then returns up to MAX_SYNC_EVENTS events with
-   * seq > cursor (pushed ones included; clients union by id).
-   */
+  /** Stores `events` idempotently by id, then returns up to MAX_SYNC_EVENTS events with
+   *  seq > cursor (pushed ones included; clients union by id). */
   sync(sid: string, events: Array<ReviewEvent>, cursor: number): Authed<SyncResponse> {
     const now = Date.now();
     if (!this.active(sid, now)) {

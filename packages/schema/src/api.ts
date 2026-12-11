@@ -5,10 +5,8 @@ export const API_PATHS = {
   health: "/health",
   /** POST { credential } (Google ID token) -> SessionResponse */
   authGoogle: "/auth/google",
-  /**
-   * GET with Bearer -> SessionInfoResponse (who am I, expiry).
-   * DELETE with Bearer -> 204; revokes this session (same as POST signout).
-   */
+  /** GET with Bearer -> SessionInfoResponse (who am I, expiry).
+   *  DELETE with Bearer -> 204; revokes this session (same as POST signout). */
   session: "/auth/session",
   /** POST with Bearer -> 204; revokes this session in the player's Durable Object. */
   signout: "/auth/signout",

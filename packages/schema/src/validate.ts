@@ -1,6 +1,5 @@
 // `pnpm validate`: checks every deck against docs/content-contract.md and writes
-//   generated/bundle.json           production decks (fixtures in decks/_* excluded)
-//   generated/bundle.fixtures.json  all decks, for dev and e2e builds
+// generated/bundle.json (production decks, no decks/_*) and bundle.fixtures.json (all decks).
 // Usage: node src/validate.ts [--decks <dir>] [--out <dir>] [--quiet]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -30,10 +30,8 @@ function decksBundle(mode: string): Plugin {
   };
 }
 
-/**
- * Build-only strict CSP <meta>, derived from the build env so the e2e build allows the fake IdP
- * and the local API. GIS needs: script (client), frame + connect (/gsi/), style (/gsi/style).
- */
+/** Build-only strict CSP <meta>, derived from the build env so the e2e build allows the fake IdP
+ *  and the local API. GIS needs: script (client), frame + connect (/gsi/), style (/gsi/style). */
 export function cspFor(env: Record<string, string | undefined>): string {
   const gsi = new URL(env.VITE_GSI_SRC ?? "https://accounts.google.com/gsi/client");
   const gsiBase = new URL(".", gsi).href;

@@ -17,10 +17,8 @@ export interface EventStore {
   clear(): Promise<void>;
 }
 
-/**
- * The signed-out log is `flashcards-events`; an account that is not this device's owner gets its
- * own `flashcards-events:<sub>` (meta keys prefixed with `<sub>:`), so logs never mix.
- */
+/** The signed-out log is `flashcards-events`; an account that is not this device's owner gets its
+ *  own `flashcards-events:<sub>` (meta keys prefixed with `<sub>:`), so logs never mix. */
 export function idbEventStore(account?: string): EventStore {
   const events = createStore(
     account ? `flashcards-events:${account}` : "flashcards-events",

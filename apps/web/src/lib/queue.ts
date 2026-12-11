@@ -176,7 +176,7 @@ export const findCourse = (deck: BundledDeck, id: string): Course | undefined =>
 export const findSection = (course: Course | undefined, id: string) =>
   course?.sections.find((s) => s.id === id);
 
-/** "code-change-risk-analysis" -> "Code change risk analysis". */
+/** "course-summary" -> "Course summary". */
 export const humanize = (slug: string) =>
   slug.charAt(0).toUpperCase() + slug.slice(1).replaceAll("-", " ");
 

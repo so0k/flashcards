@@ -6,11 +6,9 @@ import { Project } from "@cdktn/provider-google/lib/project";
 import { ProjectService } from "@cdktn/provider-google/lib/project-service";
 import { Config, loadConfig } from "./config";
 
-/**
- * What Terraform can own for "Sign in with Google": the project and its enabled APIs.
- * The Google Auth Platform branding, audience, test users and the Web OAuth client have
- * no Terraform resource (google_iap_brand/google_iap_client were removed); see README.
- */
+/** What Terraform can own for "Sign in with Google": the project and its enabled APIs. The
+ *  Google Auth Platform branding, audience, test users and Web OAuth client have no Terraform
+ *  resource (google_iap_brand/google_iap_client were removed upstream); see README. */
 class FlashcardsAuthStack extends TerraformStack {
   constructor(scope: Construct, id: string, cfg: Config) {
     super(scope, id);

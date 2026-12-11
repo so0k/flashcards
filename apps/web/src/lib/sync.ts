@@ -1,7 +1,6 @@
 // Sync controller: pushes/pulls when signed in, on change, focus, reconnect and on an interval.
-// Privacy on shared devices: the signed-out ("device") log is pushed only to the account it was
-// last synced to (`owner`) or that was explicitly allowed to take it in; any other account gets a
-// separate log keyed by its `sub` (see activeLog in session.ts).
+// On shared devices the signed-out log goes only to its `owner` account or one allowed to take it
+// in; any other account gets its own log keyed by `sub` (activeLog in session.ts).
 import type { SessionResponse } from "@flashcards/schema";
 import { ApiError, NetworkError, syncOnce } from "./api.ts";
 import type { Api } from "./api.ts";
@@ -293,10 +292,8 @@ export function createSyncController(api: Api, progress: ProgressStore, logs: Lo
       await leave(keep);
     },
 
-    /**
-     * Erase the server copy (events and sessions) and sign out. The device log becomes local-only
-     * progress again (asked about at the next sign-in); a separate account log is erased.
-     */
+    /** Erase the server copy (events and sessions) and sign out. The device log becomes local-only
+     *  progress again (asked about at the next sign-in); a separate account log is erased. */
     async deleteSyncedData() {
       const session = readSession();
       if (session) {

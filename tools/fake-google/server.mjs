@@ -1,7 +1,6 @@
 // Local stand-in for Google, never deployed: OIDC discovery, JWKS, a GIS-compatible client
-// script (/gsi/client) and an account picker popup (/picker). Signs RS256 ID tokens with a key
-// generated at start-up. POST /issue {sub, aud, nonce?} mints a token; API-level tests may call
-// it directly. Playwright waits on /healthz.
+// (/gsi/client) and an account picker (/picker). The RS256 key is generated at start-up.
+// POST /issue {sub, aud, nonce?} mints a token for API-level tests; Playwright waits on /healthz.
 import http from "node:http";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 

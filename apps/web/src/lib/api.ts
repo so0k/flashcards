@@ -89,10 +89,8 @@ export interface SyncLog {
   mergeRemote(events: ReadonlyArray<ReviewEvent>): Promise<void>;
 }
 
-/**
- * One sync round: push unacknowledged events in batches, pull everything after the cursor,
- * repeat while the server says `more` or local events remain. Returns the new cursor.
- */
+/** One sync round: push unacknowledged events in batches, pull everything after the cursor,
+ *  repeat while the server says `more` or local events remain. Returns the new cursor. */
 export async function syncOnce(
   api: Api,
   token: string,
