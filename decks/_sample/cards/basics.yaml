@@ -17,8 +17,8 @@
   prompt: Why does a spaced-repetition scheduler show a card again later instead of right away?
   choices:
     - { text: "Reviews just before you would forget give the strongest memory boost.", correct: true }
-    - { text: "To save battery on mobile devices.", correct: false, why: "Scheduling is about memory, not power use." }
-    - { text: "Cards are shown in random order.", correct: false, why: "A scheduler picks the due date from your past answers; it is not random." }
+    - { text: "To save battery and mobile data on your device.", correct: false, why: "Scheduling is about memory, not power use." }
+    - { text: "Cards are drawn in a random order each day.", correct: false, why: "A scheduler picks the due date from your past answers; it is not random." }
   explain: >-
     Spacing reviews out, timed near the point of forgetting, makes each review count more.
     Each successful recall after a gap makes the memory more stable, so the next gap can be

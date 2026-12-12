@@ -71,15 +71,15 @@
   difficulty: 3
   prompt: Ops Agent flags that one VPC sends internet-bound traffic out without passing any inspection. Nothing is broken yet. Why does catching this now matter, according to the course?
   choices:
-    - text: As a finding it is cheap to fix; left alone it can become a costly outage or exposure later
+    - text: It is cheap to fix as a finding but can become a costly outage or exposure later
       correct: true
-    - text: It must be fixed now because the agent will block that traffic automatically otherwise
+    - text: It must be fixed now because the agent will block that traffic automatically if you leave it alone
       correct: false
       why: The agent does not enforce changes. Mitigations are recommendations that you choose to apply yourself.
-    - text: It only matters if the VPC also has a monitoring alarm configured on it
+    - text: It only matters once the VPC also has a CloudWatch alarm configured on it to detect the problem
       correct: false
       why: Missing security controls and missing monitoring are separate gaps. Either one is worth closing on its own.
-    - text: It is purely informational, since uninspected egress is an accepted AWS default
+    - text: It is purely informational, since uninspected egress is an accepted AWS default for new VPCs
       correct: false
       why: Traffic leaving without inspection is exactly the kind of missing security control the course calls out as something to close.
   explain: The value of prevention is the gap between a finding and an incident. The same misconfiguration is far cheaper to fix on a dashboard than during an outage.
@@ -95,15 +95,15 @@
   difficulty: 2
   prompt: Two firewall findings land on your desk. How does the networking specialist decide which deserves attention first?
   choices:
-    - text: By whether the affected resources are actually reachable, for example from the internet
+    - text: By whether the affected resources are actually reachable, for example from the public internet
       correct: true
-    - text: By how many rules each firewall policy contains
+    - text: By how many rules each firewall policy contains, counted across the whole account
       correct: false
       why: A long rule list says nothing about exposure. The course contrasts real reachability with mere rule presence.
-    - text: By the age of the rule that triggered the finding
+    - text: By the age of the rule that triggered each finding, with oldest first
       correct: false
       why: Rule age is not the ranking signal. Findings are ordered by real exposure.
-    - text: By the number of accounts that share the same misconfiguration
+    - text: By the number of accounts in the organization that share the same misconfiguration
       correct: false
       why: Spread across accounts is not how findings are ranked. What counts is whether traffic can really reach the resource.
   explain: Rule inventories alone cannot show what is exposed. Ranking by actual reachability keeps the team on real risk instead of rule noise.
@@ -118,7 +118,7 @@
   choices:
     - text: Automated reasoning that checks every possible path between the two VPCs
       correct: true
-    - text: Sampling recent VPC Flow Logs for traffic between the two
+    - text: Sampling recent VPC Flow Logs for any traffic seen between the two VPCs
       correct: false
       why: Flow logs only show traffic that already happened. No traffic seen does not prove that no path exists.
     - text: Sending synthetic probes between a few hosts in each VPC
@@ -140,7 +140,7 @@
   difficulty: 2
   prompt: Before turning networking on, a platform lead asks what data plumbing the team must build first. What is the best answer?
   choices:
-    - text: For most findings, none; it relies largely on AWS-side signals that need no setup
+    - text: For most findings, none; it relies largely on AWS-side signals that need no customer setup
       correct: true
     - text: A pipeline that ships VPC Flow Logs from every account into one central bucket
       correct: false
@@ -163,7 +163,7 @@
   choices:
     - text: New monitoring is only switched on after you approve it
       correct: true
-    - text: Before setting up a synthetic monitor it tells you what it is expected to cost
+    - text: Before it sets up a synthetic monitor, it tells you the expected cost
       correct: true
     - text: Mitigations come as recommendations that you apply yourself
       correct: true
@@ -215,15 +215,15 @@
   difficulty: 2
   prompt: You select Networking while creating a brand-new Agent Space, but the specialist cannot be added. What happens?
   choices:
-    - text: The Agent Space is still created, a message says why, and you can add Networking later from the Capabilities tab
+    - text: The Agent Space is still created with a message saying why, and you can add Networking later
       correct: true
-    - text: The whole Agent Space creation is rolled back
+    - text: The whole Agent Space creation is rolled back and you are asked to retry the setup later
       correct: false
       why: A failed specialist does not block the space. Creation completes and only the specialist is left out.
-    - text: You must delete the Agent Space and create it again with Networking selected
+    - text: You must delete the Agent Space and create it again from scratch with Networking selected first
       correct: false
       why: There is no need to start over. The specialist can be added afterwards from the Capabilities tab.
-    - text: The Agent Space is created and Networking keeps retrying in the background without telling you
+    - text: The Agent Space is created and Networking keeps retrying in the background without telling you why it failed
       correct: false
       why: You are told why it could not be added. Adding it later is a step you take yourself.
   explain: Agent Space creation does not depend on the Networking specialist. You get an explanation and can add the specialist later.
@@ -261,15 +261,15 @@
   difficulty: 3
   prompt: The agent spots a Direct Connect link carrying on-premises traffic that nothing monitors. What does it propose?
   choices:
-    - text: A network synthetic monitor with an alarm, with the expected cost stated, set up once you approve
+    - text: A network synthetic monitor with an alarm, set up after you approve its stated cost
       correct: true
-    - text: Turning on VPC Flow Logs for the attached VPCs
+    - text: Turning on VPC Flow Logs for the attached VPCs and storing them in Amazon S3
       correct: false
       why: Flow logs record traffic metadata. They do not give you an ongoing latency and packet-loss signal with an alarm on that path.
-    - text: Running a one-off Reachability Analyzer check on the link
+    - text: Running a one-off Reachability Analyzer check on the link and its attached transit gateway
       correct: false
       why: A one-time configuration check does not close a monitoring gap. The aim is continuous coverage of a critical path.
-    - text: Nothing, because Direct Connect is outside what the agent can see
+    - text: Nothing, because Direct Connect links are hybrid paths outside what the agent can see or monitor
       correct: false
       why: Hybrid paths such as Direct Connect are in scope. Finding them unmonitored is exactly the blind spot it is meant to catch.
   explain: For performance, it recommends the right monitoring product for each critical path, such as CloudWatch Network Monitoring, then uses that data in later analysis.

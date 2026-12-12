@@ -19,13 +19,13 @@
   difficulty: 1
   prompt: "Which of these are among the four checks that make up a code change risk analysis?"
   choices:
-    - { text: "Standards evaluation", correct: true }
-    - { text: "Cross-repository dependency analysis", correct: true }
-    - { text: "Production intelligence", correct: true }
-    - text: "A separate access-control check that you switch on per repository"
+    - { text: "Standards evaluation against your agent instructions", correct: true }
+    - { text: "Cross-repository dependency analysis of downstream consumers", correct: true }
+    - { text: "Production intelligence from the connected AWS environment", correct: true }
+    - text: "A separate access-control check enabled per repository"
       correct: false
       why: "Access controls are evaluated inside every analysis and show up as access-control findings; they are not a fourth (or fifth) switchable check."
-    - text: "Load testing against live production traffic"
+    - text: "Load testing run against live production traffic"
       correct: false
       why: "Nothing touches live traffic. The fourth check is automatic verification testing, which builds the change and runs its tests in an environment AWS manages."
   explain: "Every analysis weighs your standards, consumers in other repositories and the production environment, plus automatic verification testing when the depth includes it. Access controls are assessed as part of the whole analysis."
@@ -60,14 +60,14 @@
   difficulty: 3
   prompt: "Fifteen minutes after connecting six repositories to a new Agent Space, you run a first analysis on a shared-model change. It reports no affected consumers. How should you read that?"
   choices:
-    - { text: "With caution: initial indexing takes roughly one to two hours, so cross-repository results are not yet reliable.", correct: true }
-    - text: "As proof that no other repository uses the shared model."
+    - { text: "With caution: initial indexing takes one to two hours, so cross-repository results may be incomplete.", correct: true }
+    - text: "As proof that no other repository uses the shared model, since the graph is already complete."
       correct: false
-      why: "Dependency knowledge comes from the indexed knowledge graph. If indexing has not finished, an empty result says little."
-    - text: "As expected: consumers only show up when verification testing runs."
+      why: "Dependency knowledge comes from the indexed knowledge graph, which takes time to build. If indexing has not finished, an empty result says little."
+    - text: "As expected: consumers only show up once verification testing has built and run the changed repository."
       correct: false
       why: "Verification testing builds the changed repository. Consumer relationships come from repository indexing, not from builds."
-    - text: "As a gap you close by listing every consumer in the agent instructions."
+    - text: "As a gap you close by listing every consumer repository in the agent instructions."
       correct: false
       why: "Instructions set standards and severities. The agent discovers relationships itself by indexing the connected repositories."
   explain: "Connected repositories are indexed into a knowledge graph of dependencies, API contracts, shared libraries and infrastructure links. Wait for the first indexing pass before trusting cross-repository findings."
@@ -82,11 +82,11 @@
   choices:
     - { text: "CloudWatch metrics and alarms", correct: true }
     - { text: "Resource configuration and the topology linking resources", correct: true }
-    - { text: "Allowlisted tools from custom MCP servers that are classified READ_ONLY", correct: true }
-    - text: "CloudWatch log events"
+    - { text: "Allowlisted custom MCP server tools classified READ_ONLY", correct: true }
+    - text: "CloudWatch log events from the application's log groups"
       correct: false
       why: "Log events are explicitly out of scope for the production context of a code change review."
-    - text: "Secrets Manager secret values, to check that credentials still work"
+    - text: "Secrets Manager secret values, to confirm credentials still work"
       correct: false
       why: "Secret values, Parameter Store values and application data such as S3 objects or DynamoDB items are never read."
   explain: "Production context is read-only: metrics, alarms, resource configuration and topology, and read-only MCP tools. Logs, secret and parameter values, and application data stay off limits, and nothing is changed."
@@ -101,14 +101,14 @@
   difficulty: 3
   prompt: "You want releases stopped if encryption is removed from payment data, but only a flag when a new service ships without a runbook. How should you express this?"
   choices:
-    - { text: "Two natural-language agent instructions, each naming the condition, what it applies to and whether it blocks or warns.", correct: true }
-    - text: "One instruction: \"Follow our security and operations best practices.\""
+    - { text: "Two agent instructions, each naming the condition, its scope and whether it blocks or warns.", correct: true }
+    - text: "One broad instruction telling the agent to follow our security and operations best practices in every review."
       correct: false
       why: "It names no condition and no severity, so the agent cannot tell what should block and what should only warn."
-    - text: "Add both rules to .aws-code-review.yaml with a severity field."
+    - text: "Add both rules to .aws-code-review.yaml, each with a severity field set to block or warn."
       correct: false
       why: "That file only selects the review depth per branch. Standards live in agent instructions on the Agents page."
-    - text: "Make both rules blocking so nothing slips through."
+    - text: "Make both rules blocking so that every violation stops the release, whatever its impact."
       correct: false
       why: "Blocking is for risks you will not accept. Making minor gaps blocking stalls releases and trains people to ignore the result."
   explain: "Good standards state the condition, its scope, its severity (blocking or warning), the evidence to weigh and any exceptions. Keep blocking for unacceptable risk."
@@ -135,14 +135,14 @@
   difficulty: 3
   prompt: "Your builds only pull public packages, but security policy says all outbound traffic from build sandboxes must pass your own firewall. What fits verification testing?"
   choices:
-    - { text: "Create a Release Management environment so verification traffic runs through your VPC and its controls.", correct: true }
-    - text: "Nothing: public-only dependencies mean the default environment is enough."
+    - { text: "Create a Release Management environment so verification traffic runs through your VPC and firewall.", correct: true }
+    - text: "Nothing: public-only dependencies mean the default environment's managed network allowlist is enough."
       correct: false
       why: "The default allowlist is enough to build, but it does not route through your firewall. The policy requirement is what calls for a VPC-attached environment."
     - text: "Add a deny statement for internet access to the analysis IAM role."
       correct: false
       why: "IAM controls API permissions, not network egress. Outbound traffic is shaped by the network path, which a Release Management environment puts in your VPC."
-    - text: "Turn off Automatic verification testing for every repository."
+    - text: "Turn off Automatic verification testing for every repository connected to the Agent Space."
       correct: false
       why: "That throws away functional evidence. A VPC-attached environment meets the policy and keeps the tests."
   explain: "A Release Management environment (private connection plus runtime role) places the verification environment in your VPC. Traffic then obeys your routes, security groups, NACLs and firewalls, so it can restrict egress as well as reach private resources."
@@ -157,14 +157,14 @@
   difficulty: 3
   prompt: "You want automatic reviews only for pull requests targeting release branches, and only once a PR is marked ready for review. How do you set the trigger filters?"
   choices:
-    - { text: "One filter group with a release/ target-branch pattern and the ready-for-review trigger event.", correct: true }
+    - { text: "One filter group with a release/ target-branch pattern and the ready-for-review event.", correct: true }
     - text: "Two filter groups: one with the release/ branch pattern, another with the ready-for-review event."
       correct: false
       why: "A review runs when any group matches, so the branch group alone would fire on every event. Conditions only combine inside one group."
-    - text: "Leave target branches empty and set only the ready-for-review event."
+    - text: "Leave target branches empty and rely on the ready-for-review event as the filter."
       correct: false
       why: "Target branches are required in every filter group; the event field is the optional one."
-    - text: "Put the branch pattern in .aws-code-review.yaml."
+    - text: "Put the release/ branch pattern and the ready-for-review condition in .aws-code-review.yaml."
       correct: false
       why: "That file picks how deep a review runs, not whether one starts. Trigger filters sit in the repository's advanced settings."
   explain: "Within a filter group all conditions must match; across groups any match triggers a review. Target branches are mandatory, events optional."
@@ -180,13 +180,13 @@
   prompt: "In .aws-code-review.yaml, override 1 sets static-analysis when the target is release/*. Override 2 sets verification-testing when the source is hotfix/** and the target is release/*. A PR goes from hotfix/pay-fix into release/3.1. Which depth applies?"
   choices:
     - { text: "static-analysis, because the first override whose conditions all match wins.", correct: true }
-    - text: "verification-testing, because the more specific rule takes priority."
+    - text: "verification-testing, because the more specific rule takes priority over broader rules."
       correct: false
       why: "Overrides are not ranked by specificity. They are checked top to bottom and the first full match decides."
-    - text: "verification-testing, because the deepest matching depth always wins."
+    - text: "verification-testing, because the deepest depth among all matching overrides is applied."
       correct: false
       why: "There is no deepest-wins rule. Put the hotfix rule first if you want it to apply."
-    - text: "The default depth, because two overrides match and cancel out."
+    - text: "The default depth, because two overrides match and the conflict cancels both out."
       correct: false
       why: "The default only applies when no override matches. Here override 1 already matched."
   explain: "Overrides are tried top to bottom; the earliest one with every condition satisfied decides the depth. Order narrow rules before broad ones."
@@ -201,11 +201,11 @@
   difficulty: 2
   prompt: "A developer is halfway through a refactor, nothing committed yet, and wants a production-risk check now. Which scope and route fit?"
   choices:
-    - { text: "Local work in progress, requested from Kiro or Claude Code.", correct: true }
-    - text: "A branch analysis requested in Ops Agent chat."
+    - { text: "Uncommitted local work in progress, requested from the Kiro power or Claude Code.", correct: true }
+    - text: "A branch analysis requested from the Ops Agent chat window."
       correct: false
       why: "A branch analysis needs the code committed and pushed. Uncommitted edits are invisible to it."
-    - text: "A commit SHA analysis."
+    - text: "An analysis of the latest commit SHA on the working branch."
       correct: false
       why: "A SHA only exists after a commit. It suits a fixed, reproducible target, not work in progress."
     - text: "Open a draft pull request and wait for the automatic review."
@@ -229,7 +229,7 @@
     - text: "A failed commit status whenever any Warning finding exists"
       correct: false
       why: "The status goes red only for a BLOCK recommendation; warnings alone leave it passing."
-    - text: "An automatic revert of the offending commit"
+    - text: "An automatic revert commit pushed to the offending source branch"
       correct: false
       why: "The agent comments and sets a status; it does not change your branch. Developers make the correction."
   explain: "GitHub output is inline comments, an overall assessment, the code-change-risk-analysis commit status (failed only on BLOCK) and a test report link when verification ran."
@@ -274,14 +274,14 @@
   difficulty: 3
   prompt: "On an open pull request, the team marked one finding as a false positive, then pushed a new commit. What should they expect from the next automatic analysis?"
   choices:
-    - { text: "It concentrates on what changed, carries forward findings that still apply, and does not re-post the dismissed one.", correct: true }
-    - text: "It starts from scratch and re-posts every earlier finding, including the dismissed one."
+    - { text: "It focuses on what changed, keeps findings that still apply, and skips the dismissed one.", correct: true }
+    - text: "It starts from scratch and re-posts every earlier finding, including the one dismissed as false positive."
       correct: false
       why: "Follow-up analyses are incremental, and findings declined as false positive or won't fix are not posted again."
-    - text: "It looks only at the new commit and drops all earlier findings."
+    - text: "It reviews only the new commit and drops all earlier findings, dismissed or not."
       correct: false
       why: "Earlier findings that still apply are carried forward, so the new report is an assessment of the whole revision."
-    - text: "Nothing runs until someone requests it in chat."
+    - text: "Nothing runs on the new commit until someone requests another analysis in chat."
       correct: false
       why: "With auto trigger change review on and matching filters, a push to an open pull request starts another analysis automatically."
   explain: "Re-analysis on a new commit is incremental: new changes get reviewed, still-valid findings carry over and dismissed ones stay dismissed. Still read it as a fresh assessment."
@@ -294,10 +294,10 @@
   difficulty: 2
   prompt: "Which protections stay active throughout every analysis?"
   choices:
-    - { text: "Tool calls whose input contains plaintext credential patterns are blocked", correct: true }
+    - { text: "Tool calls containing plaintext credential patterns are blocked", correct: true }
     - { text: "Shell commands that pair sensitive file paths with network operations are blocked", correct: true }
     - { text: "Phases must run in their set order", correct: true }
-    - text: "Secrets found in AGENTS.md are rotated automatically"
+    - text: "Secrets found in AGENTS.md are rotated automatically by the agent"
       correct: false
       why: "Nothing rotates secrets. The guardrail only blocks tool calls that contain credential patterns; keep secrets out of AGENTS.md entirely."
     - text: "Every unsafe behavior is covered, so secure configuration is optional"
@@ -329,14 +329,14 @@
   difficulty: 3
   prompt: "Last sprint the team renamed its npm script test:contracts to test:contract. Since then, verification marks otherwise sound changes as unverifiable. What is the most likely cause?"
   choices:
-    - { text: "AGENTS.md still tells the agent to run the old script name.", correct: true }
-    - text: "The npm registry dropped off the network allowlist."
+    - { text: "AGENTS.md still tells the agent to run the old script name during verification.", correct: true }
+    - text: "The npm registry dropped off the verification environment's network allowlist."
       correct: false
       why: "Public package registries are on the default allowlist, and a network problem would show up at dependency download, not at the test step."
-    - text: "The review depth fell back to static analysis."
+    - text: "The review depth for the branch fell back to static analysis."
       correct: false
       why: "With static depth, verification would not run at all; here it runs and cannot complete a test command."
-    - text: "The changes contain a real code defect."
+    - text: "The changes introduce a real defect that makes the tests fail."
       correct: false
       why: "A defect gives a failing test, not an unverifiable one. A missing command points at stale instructions."
   explain: "AGENTS.md guides which commands verification runs. When scripts or tools change, update it; treat it as maintained configuration."
@@ -349,14 +349,14 @@
   difficulty: 2
   prompt: "A scheduled job (no pull request involved) must start analyses, track them and pull findings out of the finished reports. What do you use?"
   choices:
-    - { text: "A custom agent assigned the Release Manager tools", correct: true }
-    - text: "Auto trigger change review"
+    - { text: "A scheduled custom agent assigned the Release Manager tools", correct: true }
+    - text: "Auto trigger change review configured on each repository"
       correct: false
       why: "It only reacts to pull request and merge request events, so a scheduled job would never start it."
-    - text: "The Kiro power"
+    - text: "The Kiro power running in a developer's IDE"
       correct: false
       why: "The Kiro power serves a developer in the IDE. It is not a route for unattended automation."
-    - text: "The Changes page"
+    - text: "The Changes page in the Ops Agent console"
       correct: false
       why: "The Changes page lists, searches and opens analyses; it does not start them from automation."
   explain: "Release Manager tools let a custom agent create, list, check and cancel analyses and analyze a finished report, which suits workflows that do not begin with a PR."
@@ -372,13 +372,13 @@
   prompt: "Findings are trusted now, and you want unresolved Blocking findings to stop merges into main on GitHub. What do you change?"
   choices:
     - { text: "In main's branch protection, require the status check aws-devops-agent/code-change-risk-analysis.", correct: true }
-    - text: "Set a blocking flag in .aws-code-review.yaml on main."
+    - text: "Set a blocking flag for the main branch in .aws-code-review.yaml."
       correct: false
       why: "The file only chooses review depth. Merge enforcement comes from your branch protection rules."
-    - text: "Enable Automatic verification testing for the repository."
+    - text: "Enable Automatic verification testing on main so failed tests block merges."
       correct: false
       why: "That adds functional evidence but enforces nothing; without a required check, a BLOCK status is still only advisory."
-    - text: "Nothing: a BLOCK result already prevents the merge."
+    - text: "Nothing: a BLOCK result already prevents the merge by default."
       correct: false
       why: "Out of the box findings are advisory. The status fails on BLOCK, but only branch protection turns that into a merge gate."
   explain: "The commit status fails only on BLOCK; requiring it turns that into a merge gate. Teams who used the preview's status name must update the rule."
@@ -413,10 +413,10 @@
     - text: "Nothing: with no Blocking finding it counts as Standard Deployment."
       correct: false
       why: "Deploy with Caution means actionable risks exist. It needs explicit evaluation; it is not a pass in disguise."
-    - text: "Stop and correct both warnings, then reanalyze."
+    - text: "Hold the release until a new commit clears every finding, then reanalyze the candidate."
       correct: false
-      why: "That is the BLOCK path. Warnings may be corrected, accepted or deferred, as long as each gets a recorded disposition."
-    - text: "Grant more access and run the analysis again."
+      why: "Clearing every finding is the BLOCK path. Warnings may be corrected, accepted or deferred, as long as each gets a recorded disposition."
+    - text: "Grant the agent more access and rerun the analysis on that revision."
       correct: false
       why: "That is the response to Request Permissions, not to a completed analysis that found risks."
   explain: "Deploy with Caution needs investigation, documented controls or dispositions per concern, and approval before the release moves on."
@@ -429,14 +429,14 @@
   difficulty: 3
   prompt: "The report shows no incompatible consumers, but the execution journal shows the dependency-knowledge phase failed to load. How do you treat the dependency evidence?"
   choices:
-    - { text: "As missing: fix whatever made the phase fail and analyze the same revision again.", correct: true }
-    - text: "As a pass, because the report lists no consumer findings."
+    - { text: "As missing: fix the failed phase and analyze the same revision again.", correct: true }
+    - text: "As a pass, because the completed report lists no incompatible consumer findings."
       correct: false
       why: "No finding after a failed phase is not the same as no finding after a completed one. Missing evidence is never a pass."
-    - text: "As a pass, if verification testing succeeded."
+    - text: "As a pass, if verification testing built and ran the changed repository successfully."
       correct: false
       why: "Verification shows the changed repository builds and passes tests. It says nothing about consumers in other repositories."
-    - text: "As a Blocking finding to correct in the code."
+    - text: "As a Blocking finding that the developers must correct in the code."
       correct: false
       why: "Nothing points to a code defect yet. The gap is in evidence collection, so repair that and reanalyze."
   explain: "Check completeness before reading the recommendation. A failed evidence-collection phase means the question is unanswered: find the cause, fix it and rerun."
@@ -449,11 +449,11 @@
   difficulty: 2
   prompt: "Your organization is about to try code change risk analysis for the first time. Which repository is the best place to start?"
   choices:
-    - { text: "A non-production repo with a well-understood build and no sensitive production data", correct: true }
+    - { text: "A non-production repo with a well-understood build and no sensitive data", correct: true }
     - text: "The most critical production service, where the risk reduction is largest"
       correct: false
       why: "Start where mistakes are cheap. Move to critical repositories once standards and finding quality have been validated."
-    - text: "A public open-source repository, so outside contributors get reviews"
+    - text: "A public open-source repository, so outside contributors get reviews on pull requests"
       correct: false
       why: "Automatic PR analysis is only available for private repositories, so a public repo is a poor pilot for the full workflow."
     - text: "A repository with no build process, to keep verification out of the picture"

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { parse } from "yaml";
 import type { z } from "zod";
+import { checkChoiceBalance } from "./balance.ts";
 import { CardsFileSchema, CourseSchema, DeckSchema } from "./content.ts";
 import type { BundledDeck, Card, Course, Deck, DeckBundle } from "./content.ts";
 
@@ -141,6 +142,7 @@ export function loadDecks(decksDir: string): LoadResult {
           );
         }
       });
+      errors.push(...checkChoiceBalance(list, rel(file)));
       cards.push(...list);
     }
     for (const c of courses.keys()) {

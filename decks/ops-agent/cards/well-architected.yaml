@@ -13,15 +13,15 @@
     In an Ops Agent chat, an engineer reviews a Well-Architected optimization finding and types
     "go ahead and apply this fix to my bucket." What should the engineer expect?
   choices:
-    - text: Ops Agent explains the change but does not make it; the team applies it themselves, for example with the remediation the Well-Architected experience offers.
+    - text: Ops Agent explains the change but does not make it; the team applies it, for example with a remediation the Well-Architected experience offers.
       correct: true
-    - text: Ops Agent runs the fix immediately, because the connected agent profile grants it write access.
+    - text: Ops Agent runs the fix immediately, because the connected agent profile grants it write access to the bucket and its related resources.
       correct: false
       why: The integration only reads. Agent profile permissions let Ops Agent fetch findings and recommendations, not change resources.
-    - text: Ops Agent marks the recommendation as completed in the agent profile, which triggers the fix.
+    - text: Ops Agent marks the recommendation as completed in the agent profile, which then triggers the fix through an AWS Systems Manager Automation runbook.
       correct: false
       why: Ops Agent does not modify agent profiles or recommendations either; it is a reader of that data.
-    - text: Ops Agent opens an architecture review, which deploys the corrected template.
+    - text: Ops Agent opens an architecture review of the bucket's template, which then deploys the corrected infrastructure template to the account.
       correct: false
       why: Architecture reviews analyse IaC templates and return suggestions; they never deploy anything, and Ops Agent does not start them for you.
   explain: >-
@@ -88,10 +88,10 @@
   choices:
     - text: They stay in Well-Architected optimization. Ops Agent only reads them on demand, so removing the specialist deletes nothing there.
       correct: true
-    - text: Ops Agent holds a synced copy of every profile and recommendation, which is purged when the specialist is removed.
+    - text: Ops Agent holds a synced copy of every profile and recommendation in the agent space, which is purged when the specialist is removed.
       correct: false
       why: Ops Agent keeps no copy of its own; it fetches recommendations through the agent space role when asked.
-    - text: They are stored in the agent space, so removing the specialist deletes the profiles too.
+    - text: They are stored in the agent space itself, so removing the specialist deletes the profiles and their recommendations too.
       correct: false
       why: Profiles are created and stored in Well-Architected optimization, and removing the specialist leaves that data untouched.
     - text: They move into Ops Agent storage at connection time and fall under Ops Agent data handling from then on.
@@ -193,13 +193,13 @@
   choices:
     - text: "This quarter, we want to lower Amazon RDS spend 15% by moving non-production databases to smaller instance classes."
       correct: true
-    - text: "Improve cost."
+    - text: "Improve cost efficiency across our cloud estate and reduce waste where possible."
       correct: false
-      why: A vague goal has no target, time frame or method, so the resulting ranking stays broad and unfocused.
-    - text: 'Four separate goals: "cut cost", "reduce spend", "lower the bill" and "save money on compute."'
+      why: 'It is too vague: it names no target figure, service or method, so the resulting ranking stays broad and unfocused.'
+    - text: 'Four separate goals this quarter: "cut cost", "reduce spend", "lower the bill" and "save money on compute and storage."'
       correct: false
       why: Several overlapping goals on the same pillar compete with each other and water down the prioritisation.
-    - text: "Make the platform better across all four pillars."
+    - text: "Over the next year, make the platform better and more efficient across all four pillars."
       correct: false
       why: Each goal maps to one target pillar; a catch-all goal gives the service nothing specific to rank against.
   explain: >-
@@ -250,13 +250,13 @@
   choices:
     - text: The profile's creator shares it with those accounts so the teams nearest the workloads can work from it.
       correct: true
-    - text: Each team rebuilds an identical profile in its own account and keeps the goals in sync by hand.
+    - text: Each team rebuilds an identical profile in its own account and keeps the goals and context in sync by hand every quarter.
       correct: false
       why: Profiles can be shared, so duplicating them only adds drift and maintenance.
-    - text: Grant the teams write access through Ops Agent so they can edit the CCoE's recommendations.
+    - text: Grant the teams write access through Ops Agent so they can edit the CCoE's recommendations directly in their own accounts.
       correct: false
       why: Ops Agent reads recommendations; it is not a way to grant edit rights over another team's profile.
-    - text: Move every application into a single AWS account so one profile can see it.
+    - text: Move every application into a single AWS account so that one profile can see all of the workloads.
       correct: false
       why: Profiles already span multiple accounts and Regions, and Organizations onboarding with delegated administration covers large estates.
   explain: >-
@@ -276,15 +276,15 @@
     After an incident where internal data was exposed, a company sets a goal to remove public
     access from storage used by its customer portals. How should that goal shape the rest of the setup?
   choices:
-    - text: Make Security a target pillar, scope the profile to the accounts and Regions hosting the portals, and add the portals as application context first.
+    - text: Make Security a target pillar, scope the profile to the accounts and Regions hosting the portals, and add the portals as application context.
       correct: true
-    - text: Select all four pillars and add one goal per pillar so nothing is missed.
+    - text: Select all four pillars and scope the profile to every account and Region, so that nothing is missed.
       correct: false
       why: Pillars without a real goal behind them add noise. Goals decide what gets presented and how high it ranks.
-    - text: Add application context for every application in the company before writing any goals.
+    - text: Add application context for every application the company runs, across all of its accounts and Regions, before writing any goals.
       correct: false
       why: The goal should lead. It tells you which applications are worth describing first.
-    - text: Skip goals and rely on the Security pillar alone to rank the findings.
+    - text: Skip goals and context, and rely on the Security pillar across every account to rank the findings.
       correct: false
       why: Pillars only set which areas are in scope. Without goals, the service has no business outcome to prioritise against.
   explain: >-
@@ -323,15 +323,15 @@
     The service already knows which resources belong to an application. What extra insight does
     topology (resource relationship) information give it?
   choices:
-    - text: Which components depend on each other, so it can tell when changing one could ripple into another.
+    - text: Which components depend on each other, so it can see where one change could ripple.
       correct: true
-    - text: How business-critical the application is.
+    - text: How business-critical the application is, so it can rank its recommendations ahead of other applications.
       correct: false
       why: Criticality comes from application context, which the team describes; topology shows connections, not importance.
-    - text: Which accounts and Regions are analysed.
+    - text: Which accounts and Regions are analysed, so it can limit recommendations to the right part of the estate.
       correct: false
       why: That is the agent profile's job, since it sets the environment-level scope.
-    - text: How heavily each resource is being used.
+    - text: How heavily each resource is being used, so it can tell which ones are idle or oversized.
       correct: false
       why: Utilisation is foundational data observed from the environment, not something relationships reveal.
   explain: >-
@@ -382,12 +382,12 @@
   choices:
     - text: Guided actions are AI-generated steps tailored to the affected resources, which the team reviews, tests and runs.
       correct: true
-    - text: For supported checks, a ready-to-run fix is packaged as an AWS Systems Manager Automation runbook that runs when the team triggers it.
+    - text: For supported checks, the fix is packaged as an AWS Systems Manager Automation runbook, which runs when the team triggers it.
       correct: true
-    - text: Guided actions are executed by Well-Architected optimization during the next scheduled refresh.
+    - text: Guided actions are executed automatically by Well-Architected optimization against the affected resources during the next scheduled refresh of the profile.
       correct: false
       why: Guided actions are advisory. The service never runs them on the team's behalf.
-    - text: Every recommendation comes with a ready-to-run runbook fix.
+    - text: Every recommendation comes with a ready-to-run runbook fix, packaged as an AWS Systems Manager Automation document the team can trigger.
       correct: false
       why: Ready-to-run fixes exist only for supported checks; other recommendations rely on guided actions.
   explain: >-
@@ -438,15 +438,15 @@
     high-risk performance trade-off. The profile's main goal is keeping checkout latency low. What
     is the most sound response?
   choices:
-    - text: Treat the trade-off as weighing heavily because it cuts against the stated goal; check whether the mitigation protects latency before deciding.
+    - text: Treat the trade-off as weighing heavily because it cuts against the stated goal; check whether the mitigation protects latency.
       correct: true
-    - text: Apply it, because the recommendation's primary pillar is cost and that outweighs side effects.
+    - text: Apply it, because the recommendation's primary pillar is cost and that outweighs side effects on other pillars.
       correct: false
       why: The primary pillar is not automatically the winner. The team's goals decide how much each effect matters.
-    - text: Assume the service would have hidden it if the trade-off really conflicted with the goal.
+    - text: Assume the service would have hidden the recommendation if the trade-off really conflicted with the profile's stated goal.
       correct: false
       why: The service surfaces effects so the team can decide; it does not choose between competing priorities for you.
-    - text: Ignore the risk rating, since any listed mitigation makes the trade-off irrelevant.
+    - text: Ignore the risk rating, since any listed mitigation makes the trade-off irrelevant to the decision about the database.
       correct: false
       why: A mitigation is an option to evaluate for fit, not proof the risk has gone away.
   explain: >-
@@ -468,15 +468,15 @@
   difficulty: 2
   prompt: Which statement about an architecture review in Well-Architected optimization is accurate?
   choices:
-    - text: A team starts it on demand from the console dashboard or the API, and it can return updated templates in the same IaC language it was given.
+    - text: A team starts it on demand from the console dashboard or the API, and it can return updated templates in the same IaC language.
       correct: true
-    - text: It runs automatically on every scheduled refresh of the profile.
+    - text: It runs automatically on every scheduled refresh of the profile and returns updated templates in the same IaC language as the source.
       correct: false
       why: Scheduled refreshes cover resource- and application-level recommendations only. Architecture reviews run only when someone starts one.
-    - text: It converts Terraform or AWS CDK projects into AWS CloudFormation before suggesting fixes.
+    - text: It converts Terraform or AWS CDK projects into AWS CloudFormation before suggesting fixes, then returns updated templates for the team to review.
       correct: false
       why: Fixes come back in the source language; CloudFormation, Terraform and AWS CDK are all supported as they are.
-    - text: It needs the resources to be deployed so it can read their utilisation.
+    - text: It needs the resources to be deployed so it can read their utilisation, then returns updated templates for the team to apply.
       correct: false
       why: It works on the code before deployment, so there is no runtime data to read; it reasons about intended design.
   explain: >-
@@ -551,12 +551,12 @@
     A manager says: "We ran an architecture review on our Terraform last week, so our
     Well-Architected Framework Review is done." What is wrong with that?
   choices:
-    - text: The two are different things; an architecture review is automated IaC analysis, while a WAFR is a human-led conversation about design decisions with the workload's owners.
+    - text: They are different things; an architecture review is automated IaC analysis, while a WAFR is a human-led discussion of design decisions with the workload's owners.
       correct: true
-    - text: Nothing; "architecture review" is simply the new name for a WAFR.
+    - text: Nothing; "architecture review" is simply the newer name for a WAFR, and the automated analysis covers the same ground as the human-led one.
       correct: false
       why: The names are similar but the activities are not. One is a machine analysis of templates, the other a structured discussion.
-    - text: A WAFR only counts if it is repeated weekly, so last week's review has expired.
+    - text: A WAFR only counts if it is repeated monthly, so last month's review has expired.
       correct: false
       why: AWS does advise revisiting WAFRs as workloads evolve, but there is no weekly rule; the real gap is that no WAFR took place.
     - text: Architecture reviews only support CloudFormation, so a Terraform review is not valid.

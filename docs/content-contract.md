@@ -61,5 +61,6 @@ A YAML list. Every card:
 - Everything in our own words. No sentence copied from the course; no run of 8+ consecutive words matching the source.
 - Do not reuse the course's knowledge-check or assessment questions, not even reworded; test the same concepts from a different angle.
 - No course diagrams, screenshots or transcripts.
+- Balance choice lengths: the right answer must not be guessable by size. `pnpm validate` fails a `single`/`multi` card whose longest correct choice is more than 1.25x and more than 2 words longer than its longest wrong choice, and a card file where the correct choice is the single longest on more than half of its `single` cards. Aim for about a quarter (chance level); do not overcorrect to "never the longest". Pad wrong choices with real detail in the same register, not filler.
 - The goal is to entice the player to take the full course: cards are short, and each points to the section where the full explanation lives.
 - Facts only from the course or official AWS pages. Ops Agent is a new service (re:Invent 2026); do not invent features.
